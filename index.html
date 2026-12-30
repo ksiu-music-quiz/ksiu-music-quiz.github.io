@@ -527,8 +527,8 @@ $('bFlip').onclick = flip;
 $('again').onclick = openSetup;
 document.addEventListener('keydown', e => { if (document.body.classList.contains('setup-on')) return; if (e.key === 'ArrowRight') decide(true); if (e.key === 'ArrowLeft') decide(false); if (e.key === ' ') { e.preventDefault(); flip(); } });
 
-fetch('cards.json').then(r => r.json()).then(d => {
-  all = d;
+fetch('cards.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  all = d = d.filter(c => c.ok && !c.off);   // only approved songs are played
   const g = store.get('game', null), by = new Map(d.map(c => [c.id, c]));
   if (g) { deck = g.ids.map(i => by.get(i)).filter(Boolean); if (deck.length === g.ids.length) { pos = g.pos; score = g.score; } else deck = []; }
   openSetup();

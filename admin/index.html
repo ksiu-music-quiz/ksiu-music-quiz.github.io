@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1a24">
+<title>Пісні: адмінка</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+  :root { --bg: #1d1a24; --panel: #2a2533; --line: #3b3546; --ink: #f4eef9; --muted: #b3a9c0; --accent: #ffb547; --dark: #221e28; --yes: #3fbf7f; --no: #ff8078; --played: #234434; --quote: #54421c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 15px/1.4 Manrope, system-ui, sans-serif; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 10px; background: var(--panel); padding: 8px 12px; min-height: 40px; font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.main { background: var(--accent); color: var(--dark); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input, textarea, select { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; }
+  textarea { width: 100%; resize: vertical; field-sizing: content; }
+  h1, h2 { font-family: Unbounded, sans-serif; margin: 0; letter-spacing: -.02em; }
+  h1 { font-size: 20px; } h1 span { color: var(--accent); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; }
+  .player { display: flex; gap: 12px; align-items: center; }
+  #ytw { width: 200px; height: 113px; flex: none; border-radius: 10px; overflow: hidden; background: #000; }
+  #np { font-weight: 800; } #tm { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tabs button { background: none; color: var(--muted); padding: 8px 10px; } .tabs button.on { background: var(--panel); color: var(--ink); }
+  .tabs small { font-weight: 700; color: var(--accent); }
+  #fq { width: 210px; }
+  main { padding: 8px 16px 90px; max-width: 1500px; margin: auto; }
+  .card { display: grid; grid-template-columns: 210px minmax(240px, 1fr) minmax(240px, 1fr) minmax(220px, .9fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .card > div { min-width: 0; }
+  .card.cur { box-shadow: inset 4px 0 0 var(--accent); padding-left: 12px; }
+  .title { font-weight: 800; font-size: 17px; overflow-wrap: anywhere; } .artist, .era { color: var(--muted); }
+  .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .row input { width: 66px; text-align: center; padding: 8px 4px; font-variant-numeric: tabular-nums; }
+  label.l { display: block; color: var(--muted); font-size: 13px; font-weight: 700; margin: 0 0 4px; } label.l:not(:first-child) { margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chips button { min-height: 36px; padding: 6px 10px; font-size: 14px; border: 1px solid var(--line); background: none; }
+  .chips button[aria-pressed=true] { background: var(--accent); color: var(--dark); border-color: var(--accent); }
+  .okb { width: 100%; margin-top: 12px; border: 2px solid var(--yes); background: none; color: var(--yes); } .okb.on { background: var(--yes); color: #0d2417; }
+  .lyr { height: 270px; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-radius: 10px; padding: 6px; position: relative; font-size: 14px; }
+  .lyr div { padding: 3px 6px; border-radius: 6px; } .lyr div[data-t] { cursor: pointer; } .lyr div[data-t]:hover { background: #ffffff14; }
+  .lyr i { font-style: normal; color: var(--muted); font-size: 12px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .lyr .in { background: var(--played); } .lyr .qt { background: var(--quote); } .lyr .now { font-weight: 800; }
+  .hint { color: var(--muted); font-size: 14px; } .bad { color: var(--no); }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--muted); font-weight: 700; } details input { width: 100%; margin-top: 6px; }
+  #save { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6; min-height: 52px; padding: 12px 22px; border-radius: 16px; font-size: 16px; box-shadow: 0 8px 24px #0009; }
+  dialog { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: min(620px, calc(100vw - 24px)); max-height: 90vh; } dialog::backdrop { background: #000a; }
+  dialog p { margin: 10px 0; } dialog h2 { font-size: 19px; } dialog textarea { min-height: 130px; } dialog .bar { margin-top: 14px; }
+  #login { max-width: 430px; margin: 12vh auto; padding: 0 16px; } #login input { width: 100%; margin: 14px 0 10px; } #login button { width: 100%; min-height: 50px; }
+  #toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: #000e; border-radius: 12px; padding: 10px 16px; z-index: 9; font-weight: 700; max-width: 90vw; }
+  @media (max-width: 1050px) { .card { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 680px) { .card { grid-template-columns: minmax(0, 1fr); } .lyr { height: 200px; } #ytw { width: 132px; height: 75px; } #fq { width: 100%; } .tabs { flex-wrap: nowrap; overflow-x: auto; } .tabs { max-width: 100%; } .tabs button { white-space: nowrap; flex: none; } main { padding: 4px 12px 90px; } header { padding: 8px 12px; gap: 8px; } }
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>Пісні <span>для Ксю</span></h1>
+  <form id="lf"><input id="key" type="password" autocomplete="off" placeholder="Встав ключ" aria-label="Ключ"><button class="main">Увійти</button></form>
+  <p class="bad" id="lerr" aria-live="polite"></p>
+  <p class="hint">Ключ запам'ятає тільки цей браузер. На сайт він не потрапляє.</p>
+</section>
+
+<div id="app" hidden>
+<header>
+  <div class="bar"><h1>Пісні <span>для Ксю</span></h1><span class="grow"></span><button id="bAdd" class="main">+ Додати пісні</button><button id="bGpt">Для ChatGPT</button><button id="bOut">Вийти</button></div>
+  <div class="player"><div id="ytw"><div id="yt"></div></div><div><div id="np">Вибери пісню нижче</div><div id="tm">0:00</div>
+    <div class="row"><button id="pp" aria-label="Грати або пауза">⏯</button><button id="b5">−5 с</button><button id="f5">+5 с</button></div></div></div>
+  <div class="bar"><div class="bar tabs" id="tabs"></div><span class="grow"></span><input type="search" id="fq" placeholder="Пошук" aria-label="Пошук"></div>
+</header>
+<main id="rows"></main>
+<button id="save" class="main" hidden></button>
+</div>
+
+<dialog id="dAdd"><h2>Додати пісні</h2>
+  <p>Встав посилання на плейліст або на окремі пісні з YouTube чи YouTube Music, кожне з нового рядка. Плейліст має бути відкритий або «за посиланням».</p>
+  <textarea id="links" aria-label="Посилання"></textarea><p id="addMsg" class="hint" aria-live="polite"></p>
+  <div class="bar"><button class="main" id="addGo">Додати</button><button data-close>Закрити</button></div></dialog>
+
+<dialog id="dGpt"><h2>Питання через ChatGPT</h2>
+  <p>Якщо користуєшся Codex, просто напиши йому «опрацюй нові пісні й нотатки». Це вікно для звичайного чату.</p>
+  <p><b>1.</b> Скопіюй завдання і встав його в ChatGPT. <span id="gptN" class="hint"></span></p>
+  <div class="bar"><button class="main" id="gptCopy">Скопіювати завдання</button></div>
+  <p><b>2.</b> Встав сюди всю відповідь ChatGPT.</p>
+  <textarea id="gptIn" aria-label="Відповідь ChatGPT"></textarea><p id="gptMsg" class="hint" aria-live="polite"></p>
+  <div class="bar"><button class="main" id="gptGo">Вставити в картки</button><button data-close>Закрити</button></div></dialog>
+<div id="toast" hidden role="alert"></div>
+<div id="plw" style="position:fixed;left:-500px;top:0;width:200px;height:200px" aria-hidden="true"></div>
+
+<script>
+const REPO = 'ksiu-music-quiz/ksiu-music-quiz.github.io', FILE = `https://api.github.com/repos/${REPO}/contents/cards.json`;
+const AUTHOR = { name: 'Ksiu Music Quiz', email: 'quiz@ksiu-music-quiz.invalid' };
+const WHY = ['Занадто легко', 'Занадто складно', 'Не подобається питання', 'Питання з приспіву', 'Приспів в уривку', 'Уривок закороткий', 'Відповідь чути раніше', 'Не та версія'];
+const TABS = { review: 'На перевірку', notes: 'З нотатками', fresh: 'Нові, без питання', done: 'У грі', off: 'Вимкнені' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const parseT = v => { v = v.trim(); const m = v.match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : /^\d+$/.test(v) ? +v : null; };
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem('mqa.' + k)) ?? d; } catch { return d; } }, set(k, v) { v == null ? localStorage.removeItem('mqa.' + k) : localStorage.setItem('mqa.' + k, JSON.stringify(v)); } };
+const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+let key = ls.get('key'), cards = [], pend = ls.get('pend', {}), tab = 'review', cur = null, player, ready = false, busy = false, shown = 30;
+// pend: { id: { field: value } } — everything changed here and not saved to GitHub yet; survives closing the page
+
+/* ---------- GitHub ---------- */
+const enc = s => { const b = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(o); };
+const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const dump = a => '[\n' + a.map(c => JSON.stringify(c)).join(',\n') + '\n]\n';
+async function api(method = 'GET', body) {
+  const r = await fetch(FILE, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw Object.assign(new Error('github'), { code: r.status });
+  return r.json();
+}
+async function pull() { const r = await api(); return { list: JSON.parse(dec(r.content)), sha: r.sha }; }
+function apply(list) {
+  const by = new Map(list.map(c => [c.id, { ...c }]));
+  for (const [id, f] of Object.entries(pend)) { const c = by.get(id) || { id }; Object.assign(c, f); for (const k in c) if (c[k] == null || c[k] === '' && k === 'note') delete c[k]; by.set(id, c); }
+  return [...by.values()].filter(c => c.id && c.v);
+}
+async function save() {
+  if (busy) return; busy = true; $('save').textContent = 'Зберігаю…'; $('save').disabled = true;
+  const sent = JSON.parse(JSON.stringify(pend)), n = Object.keys(sent).length;
+  try {
+    for (let a = 0; ; a++) {
+      const { list, sha } = await pull(), next = apply(list);
+      try { await api('PUT', { message: `Admin: ${n} cards`, content: enc(dump(next)), sha, author: AUTHOR, committer: AUTHOR }); }
+      catch (e) { if (e.code === 409 && a < 3) continue; throw e; }
+      // keep what was changed while the save was running
+      for (const id in sent) { for (const k in sent[id]) if (pend[id] && JSON.stringify(pend[id][k]) === JSON.stringify(sent[id][k])) delete pend[id][k]; if (pend[id] && !Object.keys(pend[id]).length) delete pend[id]; }
+      ls.set('pend', pend); cards = apply(next); toast('Збережено. У грі з\'явиться за 1–2 хвилини.'); break;
+    }
+  } catch (e) { toast([401, 403, 404].includes(e.code) ? 'Ключ не дозволяє зберігати: він неправильний або його термін минув. Зміни не зникли.' : 'Не вдалося зберегти. Перевір інтернет і спробуй ще раз, зміни не зникли.'); }
+  busy = false; $('save').disabled = false; counts();
+}
+function put(c, f) {
+  Object.assign(c, f); pend[c.id] = { ...pend[c.id], ...f }; ls.set('pend', pend); counts();
+}
+
+/* ---------- list ---------- */
+const eraOf = c => !c.year ? 'рік?' : c.year;
+const state = c => c.off ? 'off' : !c.q ? 'fresh' : c.note ? 'notes' : c.ok ? 'done' : 'review';
+function counts() {
+  const n = {}; cards.forEach(c => { const s = state(c); n[s] = (n[s] || 0) + 1; });
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t} <small>${n[k] || 0}</small></button>`).join('');
+  const p = Object.keys(pend).length; $('save').hidden = !p; if (!busy) $('save').textContent = `Зберегти зміни (${p})`;
+}
+const EMPTY = { review: 'Усе перевірено.', notes: 'Нотаток немає.', fresh: 'Нових пісень немає. Додай їх кнопкою вгорі.', done: 'Тут порожньо.', off: 'Тут порожньо.' };
+let view = [];
+function render(keep) {
+  const q = norm($('fq').value); if (!keep) shown = 30;
+  view = cards.filter(c => q ? norm(c.artist + c.title).includes(q) : state(c) === tab);
+  $('rows').innerHTML = view.slice(0, shown).map(html).join('') + (view.length > shown ? `<p><button id="more">Показати ще (${view.length - shown})</button></p>` : '') || `<p class="hint">${q ? 'Нічого не знайдено.' : EMPTY[tab]}</p>`;
+  counts(); eye.disconnect(); document.querySelectorAll('.lyr').forEach(b => eye.observe(b));
+}
+const html = c => `<article class="card ${cur?.id === c.id ? 'cur' : ''}" data-id="${esc(c.id)}">
+  <div><div class="title">${esc(c.title)}</div><div class="artist">${esc(c.artist)}</div><div class="era">${c.ua ? 'Українська' : 'Іноземна'} · ${eraOf(c)}</div>
+    <div class="row"><button class="main" data-act="clip">▶ Уривок</button><button data-act="full">Уся</button></div>
+    <div class="row"><input data-t="start" aria-label="Початок уривка" placeholder="поч." value="${c.start != null ? fmt(c.start) : ''}">–<input data-t="end" aria-label="Кінець уривка" placeholder="кін." value="${c.end != null ? fmt(c.end) : ''}"><button data-act="tail" title="Останні 5 секунд уривка">−5</button></div>
+    <div class="row"><button data-act="setS">Початок тут</button><button data-act="setE">Кінець тут</button></div>
+    <details><summary>Назва, рік, відео</summary>
+      <input data-f="title" aria-label="Назва" placeholder="Назва" value="${esc(c.title)}"><input data-f="artist" aria-label="Виконавець" placeholder="Виконавець" value="${esc(c.artist)}">
+      <input data-f="year" aria-label="Рік" inputmode="numeric" placeholder="Рік" value="${esc(c.year)}"><input data-f="v" aria-label="Посилання на YouTube" placeholder="Посилання на YouTube" value="https://youtu.be/${esc(c.v)}">
+      <div class="row"><button data-act="lang">${c.ua ? 'Це іноземна' : 'Це українська'}</button></div></details></div>
+  <div><label class="l">Питання</label><textarea data-f="q" aria-label="Питання" rows="2">${esc(c.q)}</textarea><label class="l">Відповідь</label><textarea data-f="a" aria-label="Відповідь" rows="1">${esc(c.a)}</textarea>
+    <button class="okb ${c.ok ? 'on' : ''}" data-act="ok">${c.ok ? '✓ У грі' : 'Подобається, в гру'}</button>
+    <div class="row"><button data-act="off">${c.off ? 'Повернути' : 'Прибрати пісню'}</button></div></div>
+  <div><label class="l">Що не так?</label><div class="chips">${WHY.map(w => `<button data-why="${w}" aria-pressed="${(c.note || '').includes(w)}">${w}</button>`).join('')}</div>
+    <textarea data-f="note" aria-label="Нотатка своїми словами" rows="2" placeholder="Або своїми словами, можна одразу готове питання">${esc(c.note)}</textarea></div>
+  <div><div class="lyr" data-lyr="${esc(c.id)}"><span class="hint">Завантажую текст…</span></div></div></article>`;
+const cardOf = el => cards.find(c => c.id === el.closest('.card')?.dataset.id);
+const redraw = c => { const el = document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`); if (!el) return; const lyr = el.querySelector('.lyr'), open = el.querySelector('details').open; el.outerHTML = html(c); const n = document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`); n.querySelector('.lyr').replaceWith(lyr); n.querySelector('details').open = open; paint(c); };
+
+$('rows').addEventListener('click', e => {
+  if (e.target.id === 'more') { shown += 30; return render(true); }
+  const c = cardOf(e.target); if (!c) return;
+  const b = e.target.closest('button'), act = b?.dataset.act;
+  if (b?.dataset.why) {
+    const w = b.dataset.why, parts = (c.note || '').split('; ').filter(Boolean), on = parts.includes(w);
+    const note = (on ? parts.filter(x => x !== w) : [w, ...parts]).join('; '); put(c, { note, ...(note ? { ok: null } : {}) }); return redraw(c);
+  }
+  if (act === 'clip') { if (c.end == null) return toast('Уривка ще немає: постав початок і кінець.'); play(c, c.start || 0, c.end); }
+  else if (act === 'tail') { if (c.end != null) play(c, Math.max(0, c.end - 5), c.end); }
+  else if (act === 'full') play(c, 0);
+  else if (act === 'setS' || act === 'setE') { if (cur?.id !== c.id || !ready) return toast('Спершу увімкни цю пісню.'); put(c, { [act === 'setS' ? 'start' : 'end']: Math.round(player.getCurrentTime()) }); redraw(c); }
+  else if (act === 'lang') { put(c, { ua: !c.ua }); redraw(c); }
+  else if (act === 'off') { put(c, { off: c.off ? null : true }); redraw(c); toast(c.off ? 'Пісню прибрано у «Вимкнені».' : 'Пісню повернуто.'); }
+  else if (act === 'ok') {
+    if (c.ok) put(c, { ok: null });
+    else {
+      const miss = !c.q || !c.a ? 'питання й відповіді' : !(c.end > c.start) ? 'уривка' : !c.year ? 'року' : '';
+      if (miss) return toast(`Ще немає ${miss}.`);
+      put(c, { ok: true, note: '' });
+    }
+    redraw(c);
+  } else if (!b) { const l = e.target.closest('[data-t]'); if (l && l.closest('.lyr')) play(c, +l.dataset.t); }
+});
+$('rows').addEventListener('change', e => {
+  const c = cardOf(e.target), el = e.target; if (!c) return;
+  if (el.dataset.t) { const t = parseT(el.value); if (t == null) { toast('Час пиши так: 1:05'); el.value = c[el.dataset.t] != null ? fmt(c[el.dataset.t]) : ''; return; } put(c, { [el.dataset.t]: t }); el.value = fmt(t); return paint(c); }
+  const f = el.dataset.f; if (!f) return; let v = el.value.trim();
+  if (f === 'year') { v = /^(19|20)\d\d$/.test(v) ? +v : null; if (!v) return toast('Рік пиши чотирма цифрами.'); }
+  if (f === 'v') { v = vid(v); if (!v) return toast('Це не схоже на посилання YouTube.'); delete LYR[c.id]; put(c, { v, l: null }); return lyr(c); }
+  put(c, f === 'note' && v ? { note: v, ok: null } : { [f]: v }); if (f !== 'q' && f !== 'a') redraw(c); else paint(c);
+});
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.tab; $('fq').value = ''; render(); scrollTo(0, 0); });
+$('fq').addEventListener('input', () => render());
+$('save').onclick = save;
+addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+
+/* ---------- lyrics: loaded live from LRCLIB, never stored in the repository ---------- */
+const LYR = {};
+const lines = s => (s || '').split('\n').map(l => l.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/)).filter(Boolean).map(m => ({ t: +m[1] * 60 + +m[2], s: m[3].trim() })).filter(l => l.s);
+async function getLyr(c) {
+  if (LYR[c.id]) return LYR[c.id];
+  let hit = null;
+  if (c.l) { const r = await fetch('https://lrclib.net/api/get/' + c.l); if (r.ok) hit = await r.json(); }
+  if (!hit?.syncedLyrics) {
+    const r = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(`${c.artist} ${c.title}`.replace(/\(.*?\)|\[.*?\]/g, ''))), a = r.ok ? await r.json() : [];
+    hit = a.find(x => x.syncedLyrics) || hit || a.find(x => x.plainLyrics);
+  }
+  const L = lines(hit?.syncedLyrics);
+  return LYR[c.id] = L.length ? L : (hit?.plainLyrics || '').split('\n').filter(s => s.trim()).map(s => ({ s }));
+}
+const box = c => document.querySelector(`.lyr[data-lyr="${CSS.escape(c.id)}"]`);
+async function lyr(c) {
+  let L; try { L = await getLyr(c); } catch { const b = box(c); if (b) b.innerHTML = '<span class="hint">Текст не завантажився.</span>'; return; }
+  const b = box(c); if (!b) return;
+  b.innerHTML = L.length ? L.map(l => l.t != null ? `<div data-t="${l.t}"><i>${fmt(l.t)}</i>${esc(l.s)}</div>` : `<div>${esc(l.s)}</div>`).join('') : '<span class="hint">Тексту не знайдено.</span>';
+  paint(c, true);
+}
+function paint(c, scroll) {
+  const b = box(c); if (!b) return; let last = null;
+  // the quoted line: the question without its brackets, dots and gap
+  const q = (String(c.q || '').match(/[«“"](.*?)(…|\.\.\.|[»”"])/) || [])[1], k = norm(q);
+  b.querySelectorAll('div').forEach(d => {
+    const t = d.dataset.t == null ? null : +d.dataset.t, s = norm(d.textContent.replace(d.querySelector('i')?.textContent || '', ''));
+    const inn = t != null && c.end != null && t >= c.start - .5 && t < c.end, qt = k.length > 5 && s.length > 3 && (s.includes(k) || k.includes(s) && s.length > 8);
+    d.className = qt ? 'qt' : inn ? 'in' : ''; if (inn) last = d;
+  });
+  if (scroll && last) b.scrollTop = Math.max(0, last.offsetTop - b.clientHeight * .55);
+}
+const eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; eye.unobserve(e.target); const c = cards.find(x => x.id === e.target.dataset.lyr); if (c) lyr(c); }), { rootMargin: '600px' });
+
+/* ---------- player ---------- */
+function play(c, from, to) {
+  if (!ready) return toast('Плеєр ще вантажиться…');
+  cur = c; $('np').textContent = `${c.title} — ${c.artist}`; document.querySelectorAll('.card.cur').forEach(x => x.classList.remove('cur')); document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`)?.classList.add('cur');
+  player.loadVideoById({ videoId: c.v, startSeconds: from, ...(to ? { endSeconds: to } : {}) });
+}
+function onYouTubeIframeAPIReady() { player = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 }, events: { onReady: () => ready = true, onError: () => toast('Це відео не грає на сайті. Заміни посилання або познач «Не та версія».') } }); }
+$('pp').onclick = () => ready && (player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo());
+$('b5').onclick = () => ready && player.seekTo(player.getCurrentTime() - 5, true); $('f5').onclick = () => ready && player.seekTo(player.getCurrentTime() + 5, true);
+setInterval(() => {
+  if (!ready || !cur || !player.getCurrentTime) return; const t = player.getCurrentTime() || 0; $('tm').textContent = fmt(t) + (cur.end != null ? ` · уривок ${fmt(cur.start)}–${fmt(cur.end)}` : '');
+  document.querySelectorAll('.lyr .now').forEach(d => d.classList.remove('now')); let hit = null; box(cur)?.querySelectorAll('[data-t]').forEach(d => { if (+d.dataset.t <= t + .1) hit = d; }); hit?.classList.add('now');
+}, 300);
+
+/* ---------- add songs ---------- */
+const vid = u => (String(u).match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
+function playlist(id) {   // the YouTube player itself can list a public or unlisted playlist (up to 200 songs)
+  return new Promise(res => {
+    const d = document.createElement('div'); $('plw').replaceChildren(d); let p, n = 0;
+    p = new YT.Player(d, { width: 200, height: 200, playerVars: { listType: 'playlist', list: id }, events: { onReady: () => { const h = setInterval(() => { const l = p.getPlaylist?.(); if (l?.length || ++n > 30) { clearInterval(h); p.destroy(); res(l || []); } }, 300); } } });
+    setTimeout(() => res([]), 15000);
+  });
+}
+async function addLinks(text) {
+  const ids = []; let broken = 0;
+  for (const u of text.split(/\s+/).filter(Boolean)) {
+    const l = (u.match(/[?&]list=([\w-]+)/) || [])[1], v = vid(u);
+    if (l && !(v && l.startsWith('RD'))) { const got = await playlist(l); got.length ? ids.push(...got) : broken++; } else if (v) ids.push(v); else broken++;
+  }
+  const uniq = [...new Set(ids)], fresh = uniq.filter(v => !cards.some(c => c.v === v)); let added = 0;
+  for (let i = 0; i < fresh.length; i += 6) await Promise.all(fresh.slice(i, i + 6).map(async v => {
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v)); if (!r.ok) throw 0; const d = await r.json();
+      const artist = d.author_name.replace(/\s*- Topic$/, ''), c = { id: 'y' + v }; cards.push(c);
+      put(c, { ua: /[іїєґ]/i.test(d.title + artist), artist, title: d.title, v }); added++;
+    } catch { broken++; }
+  }));
+  return { added, had: uniq.length - fresh.length, broken };
+}
+$('bAdd').onclick = () => { $('addMsg').textContent = ''; $('dAdd').showModal(); };
+$('addGo').onclick = async () => {
+  const b = $('addGo'); if (!$('links').value.trim()) return $('addMsg').textContent = 'Встав хоча б одне посилання.';
+  if (!ready) return $('addMsg').textContent = 'Ще вантажиться, спробуй за кілька секунд.';
+  b.disabled = true; $('addMsg').textContent = 'Додаю…'; const r = await addLinks($('links').value); b.disabled = false;
+  $('addMsg').textContent = `Додано: ${r.added}.` + (r.had ? ` Уже були: ${r.had}.` : '') + (r.broken ? ` Не відкрилися: ${r.broken}. Перевір, чи посилання правильне і плейліст не приватний.` : '') + (r.added ? ' Натисни «Зберегти зміни», а потім попроси Codex опрацювати нові пісні.' : '');
+  if (r.added) { $('links').value = ''; tab = 'fresh'; $('fq').value = ''; render(); }
+};
+
+/* ---------- plain ChatGPT ---------- */
+const BATCH = 6, work = () => cards.filter(c => ['notes', 'fresh'].includes(state(c))).slice(0, BATCH);
+$('bGpt').onclick = () => { const all = cards.filter(c => ['notes', 'fresh'].includes(state(c))).length; $('gptN').textContent = all ? `За один раз: ${Math.min(BATCH, all)} з ${all} пісень.` : 'Зараз немає нових пісень чи нотаток.'; $('gptCopy').disabled = !all; $('gptMsg').textContent = ''; $('dGpt').showModal(); };
+async function task() {
+  const rules = await (await fetch('../rules.md', { cache: 'no-cache' })).text(), out = [];
+  for (const c of work()) {
+    let L = []; try { L = await getLyr(c); } catch {}
+    out.push(`### id: ${c.id}\nПісня: ${c.artist} — ${c.title}\nРік зараз: ${c.year || 'невідомий'}\nВідео: https://youtu.be/${c.v}\nНотатка людини: ${c.note || 'немає, це нова пісня'}\nПитання зараз: ${c.q ? c.q + ' → ' + c.a : 'немає'}\nВже відхилені: ${(c.tried || []).join(' | ') || 'немає'}\nТекст (секунди):\n${L.map(l => (l.t != null ? l.t.toFixed(1) + ' ' : '') + l.s).join('\n') || 'не знайдено, пошукай в інтернеті; start і end тоді не вказуй'}`);
+  }
+  return `Ти допомагаєш робити картки для музичної вікторини. Придумай питання для кожної пісні внизу за правилами.\n\n${rules}\n\n# Формат відповіді\nСпершу мовчки перевір кожну картку за правилами. Рік першого виходу й офіційну назву перевір в інтернеті. Потім дай ЛИШЕ один блок коду з JSON, без пояснень усередині:\n[{"id":"…","artist":"…","title":"…","year":2001,"ua":true,"q":"…","a":"…","start":45,"end":70}]\nstart і end: цілі секунди. end: мить перед словом-відповіддю всередині рядка (рядок починається в секунду з тексту, слово-відповідь зазвичай на 1–3 секунди пізніше). ua: true для україномовних пісень. Якщо пісня російськомовна або не підходить: {"id":"…","off":true}. Після блоку коду одним реченням напиши, у чому не впевнений.\n\n# Пісні\n\n${out.join('\n\n')}`;
+}
+$('gptCopy').onclick = async () => {
+  const b = $('gptCopy'); b.disabled = true; b.textContent = 'Збираю тексти…';
+  try { const t = await task(); try { await navigator.clipboard.writeText(t); toast('Скопійовано. Встав у ChatGPT.'); } catch { $('gptIn').value = t; $('gptIn').select(); $('gptMsg').textContent = 'Браузер не дав скопіювати. Завдання нижче: скопіюй його вручну, потім очисть поле.'; } } catch { $('gptMsg').textContent = 'Не вдалося зібрати завдання. Перевір інтернет.'; }
+  b.disabled = false; b.textContent = 'Скопіювати завдання';
+};
+function take(text) {
+  const m = text.match(/\[\s*\{[\s\S]*\}\s*\]/); if (!m) throw 0;
+  const list = JSON.parse(m[0]), res = { ok: 0, bad: [] };
+  for (const r of list) {
+    const c = cards.find(x => x.id === r.id); if (!c || c.ok && !c.note) { res.bad.push(r.title || r.id); continue; }
+    if (r.off === true) { put(c, { off: true, note: '' }); res.ok++; continue; }
+    if (typeof r.q !== 'string' || typeof r.a !== 'string' || !r.q.trim() || !r.a.trim()) { res.bad.push(c.title); continue; }
+    const f = { q: r.q.trim(), a: r.a.trim(), note: '', ok: null };
+    if (c.q && c.q !== f.q) f.tried = [...(c.tried || []), `${c.q} → ${c.a}`];
+    for (const k of ['artist', 'title']) if (typeof r[k] === 'string' && r[k].trim()) f[k] = r[k].trim();
+    if (Number.isInteger(r.year) && r.year > 1900 && r.year < 2100) f.year = r.year; if (typeof r.ua === 'boolean') f.ua = r.ua;
+    if (r.end > r.start && r.start >= 0 && r.end - r.start <= 40) { f.start = Math.round(r.start); f.end = Math.round(r.end); }
+    put(c, f); res.ok++;
+  }
+  return res;
+}
+$('gptGo').onclick = () => {
+  let r; try { r = take($('gptIn').value); } catch { return $('gptMsg').textContent = 'Не бачу тут карток. Скопіюй відповідь ChatGPT повністю, разом із блоком коду.'; }
+  $('gptMsg').textContent = `Оновлено карток: ${r.ok}.` + (r.bad.length ? ` Не вийшло: ${r.bad.join(', ')}.` : '') + ' Тепер перевір їх у «На перевірку».'; if (r.ok) { $('gptIn').value = ''; tab = 'review'; $('fq').value = ''; render(); }
+};
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+/* ---------- start ---------- */
+function toast(s) { const t = $('toast'), top = document.querySelector('dialog[open]') || document.body; top.append(t); t.textContent = s; t.hidden = false; clearTimeout(t.h); t.h = setTimeout(() => t.hidden = true, 4500); }
+async function open_() {
+  try { const { list } = await pull(); cards = apply(list); }
+  catch (e) { $('app').hidden = true; $('login').hidden = false; $('lerr').textContent = [401, 403, 404].includes(e.code) ? 'Ключ не підходить або його термін минув.' : 'Немає зв\'язку з GitHub. Спробуй ще раз.'; return; }
+  ls.set('key', key); $('login').hidden = true; $('app').hidden = false;
+  const has = s => cards.some(c => state(c) === s); tab = has('review') ? 'review' : has('notes') ? 'notes' : has('fresh') ? 'fresh' : 'done'; render();
+  if (!window.YT) { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s); }
+}
+$('lf').onsubmit = e => { e.preventDefault(); key = $('key').value.trim(); if (!key) return $('lerr').textContent = 'Встав ключ.'; $('key').value = ''; $('lerr').textContent = 'Перевіряю…'; open_(); };
+$('bOut').onclick = () => { if (Object.keys(pend).length) return toast('Спершу збережи зміни.'); ls.set('key', null); location.reload(); };
+key ? open_() : $('login').hidden = false;
+</script>
+</body>
+</html>
