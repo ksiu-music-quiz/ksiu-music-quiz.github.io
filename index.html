@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1a24">
+<title>Пісні для Ксю</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1d1a24; --bg2: #2a2533; --paper: #f7f1e5; --ink: #221e28; --muted: #7c7487;
+    --yes: #3fbf7f; --no: #ef5d5d; --accent: #ffb547;
+    --cw: min(84vw, 340px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, #3a3146 0%, var(--bg) 60%) fixed, var(--bg);
+    color: #f4eef9; font-family: Manrope, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; overflow: hidden;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); user-select: none; -webkit-user-select: none;
+  }
+  header { width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: space-between; padding: 14px 2px 6px; }
+  .logo { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+  .logo span { color: var(--accent); }
+  .score { display: flex; gap: 6px; font-weight: 800; font-size: 13px; }
+  .pill { padding: 5px 10px; border-radius: 99px; background: var(--bg2); display: flex; align-items: center; gap: 5px; transition: transform .25s; }
+  .pill.bump { transform: scale(1.18); }
+  .pill.y { color: var(--yes); } .pill.n { color: var(--no); } .pill.l { color: #cfc6da; }
+
+  .stage { position: relative; flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
+  .deck { position: relative; width: var(--cw); aspect-ratio: 5 / 7; max-height: calc(100dvh - 210px); }
+  @supports not (height: 100dvh) { .deck { max-height: calc(100vh - 230px); } }
+
+  .card { position: absolute; inset: 0; perspective: 1200px; touch-action: none; will-change: transform;
+          transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+  .card.dragging { transition: none; }
+  .card .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,1.3,.5,1); }
+  .card.flipped .inner { transform: rotateY(180deg); }
+  /* backface-visibility alone leaks the spinning disc and text through on some phones:
+     also swap visibility at the moment the card is edge-on (~80 ms into this easing) */
+  .front, .back { transition: visibility 0s linear 80ms; }
+  .back, .card.flipped .front { visibility: hidden; }
+  .card.flipped .back { visibility: visible; }
+  .face { position: absolute; inset: 0; border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+          box-shadow: 0 18px 40px -12px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.06) inset; }
+
+  /* front: printed card */
+  .front { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; padding: 16px 18px 14px; }
+  .front::before { content: ""; position: absolute; inset: 8px; border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius: 16px; pointer-events: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; position: relative; }
+  .num { font-family: Unbounded, sans-serif; color: var(--c); font-size: 13px; letter-spacing: 0; }
+  .lang { color: var(--muted); }
+  .play-wrap { flex: 1; display: grid; place-items: center; min-height: 0; position: relative; }
+  .play { position: relative; width: min(42%, 150px); aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+          background: none; box-shadow: 0 10px 24px -8px rgba(0,0,0,.5); transition: transform .15s; }
+  .play .vinyl { position: absolute; inset: 0; border-radius: 50%; will-change: transform;
+          background: conic-gradient(from 0deg, transparent 0 8%, rgba(255,255,255,.13) 12%, transparent 18% 58%, rgba(255,255,255,.09) 62%, transparent 68%),
+                      repeating-radial-gradient(circle at 50% 50%, #2b2631 0 2px, #1f1b24 2px 4px); }
+  .play:active { transform: scale(.94); }
+  .play .label { position: absolute; inset: 30%; border-radius: 50%; background: var(--c); display: grid; place-items: center; }
+  .play .label svg { width: 42%; fill: var(--paper); margin-left: 6%; }
+  .play.on .label svg.p { display: none; } .play:not(.on) .label svg.s { display: none; }
+  .play.on .label svg.s { margin-left: 0; }
+  .play.on .vinyl { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ring { position: absolute; inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); transform: rotate(-90deg); pointer-events: none; }
+  .ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .ring .bg { stroke: color-mix(in srgb, var(--c) 18%, transparent); }
+  .ring .fg { stroke: var(--c); }
+  .hint-play { position: absolute; bottom: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  ol.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; counter-reset: q; position: relative; }
+  ol.qs li { counter-increment: q; display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 8px; font-weight: 700; font-size: 14px; line-height: 1.25; }
+  ol.qs li::before { content: counter(q); width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c);
+                     display: grid; place-items: center; font-family: Unbounded, sans-serif; font-size: 11px; }
+  ol.qs .opts { font-weight: 600; font-size: 12px; color: var(--muted); white-space: normal; }
+  ol.qs li.big { font-size: 15.5px; font-weight: 800; margin-top: 4px; padding-top: 10px; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+  ol.qs li.big::before { background: var(--c); color: var(--paper); }
+  .foot { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 10px; letter-spacing: .04em; position: relative; }
+
+  /* back: answers */
+  .back { transform: rotateY(180deg); background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 60%, #120f16)); color: #fff;
+          display: flex; flex-direction: column; padding: 20px 20px 16px; }
+  .back .top { color: rgba(255,255,255,.75); }
+  .back .num { color: #fff; }
+  .ans { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; }
+  .ans .k { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+  .ans .artist { font-family: Unbounded, sans-serif; font-weight: 800; font-size: clamp(18px, 6vw, 24px); line-height: 1.1; letter-spacing: -.01em; }
+  .ans .title { font-family: Unbounded, sans-serif; font-weight: 500; font-size: clamp(15px, 4.8vw, 19px); line-height: 1.15; }
+  .ans .era { font-weight: 800; font-size: 15px; }
+  .pt { position: relative; padding: 3px 36px 4px 9px; margin: 0 -9px; border-radius: 12px; cursor: pointer; transition: background .2s; }
+  .pt .k { margin-top: 2px; }
+  .pt.on { background: rgba(255,255,255,.16); }
+  .chk { position: absolute; right: 8px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55);
+         display: grid; place-items: center; transition: background .2s, border-color .2s, transform .2s; }
+  .pt.on .chk { background: #fff; border-color: #fff; transform: scale(1.1); }
+  .pt.on .chk::after { content: ""; width: 9px; height: 5px; border: solid var(--c); border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
+  .gain { font-weight: 800; letter-spacing: .02em; text-transform: none; opacity: .75; font-size: 11px; }
+  .gain.has { opacity: 1; background: #fff; color: var(--c); padding: 3px 9px; border-radius: 99px; }
+  .ans .qa { margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: rgba(0,0,0,.2); }
+  .ans .pt.qa { margin: 10px 0 0; padding-right: 40px; }
+  .ans .pt.qa.on { background: rgba(255,255,255,.22); }
+  .ans .qa .q { font-size: 12.5px; font-weight: 600; opacity: .85; }
+  .ans .qa .a { font-size: 16px; font-weight: 800; margin-top: 4px; line-height: 1.25; }
+  .full { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .full button { border: 0; border-radius: 99px; padding: 10px 14px; font: 800 13px Manrope, sans-serif; background: #fff; color: var(--ink); display: flex; gap: 7px; align-items: center; cursor: pointer; white-space: nowrap; }
+  .full button svg { width: 12px; fill: currentColor; }
+  .seek { flex: 1; padding: 12px 0 2px; margin: -12px 0 -2px; touch-action: none; cursor: pointer; }
+  .bar { position: relative; height: 6px; border-radius: 9px; background: rgba(255,255,255,.25); }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 9px; background: #fff; }
+  .bar b { position: absolute; top: 50%; left: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff;
+           box-shadow: 0 1px 4px rgba(0,0,0,.35); transform: scale(.75); transition: transform .15s; }
+  .seek.drag .bar b { transform: scale(1.1); }
+  .tm { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; opacity: .8; margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+  /* stack + swipe */
+  .card[data-depth="1"] { transform: translateY(14px) scale(.95); }
+  .card[data-depth="2"] { transform: translateY(28px) scale(.9); }
+  .card[data-depth="3"] { transform: translateY(42px) scale(.85); opacity: 0; }
+  .card[data-depth="1"] .face, .card[data-depth="2"] .face { filter: brightness(.82); }
+  .stamp { position: absolute; top: 26px; padding: 6px 12px; border: 3px solid; border-radius: 10px; font: 800 20px Unbounded, sans-serif; letter-spacing: .02em;
+           opacity: 0; pointer-events: none; z-index: 5; background: rgba(255,255,255,.85); }
+  .stamp.y { left: 18px; color: var(--yes); transform: rotate(-12deg); }
+  .stamp.n { right: 18px; color: var(--no); transform: rotate(12deg); }
+
+  .controls { display: flex; gap: 22px; align-items: center; justify-content: center; padding: 14px 0 18px; }
+  .ctl { width: 62px; height: 62px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: var(--bg2); transition: transform .15s, background .2s; }
+  .ctl:active { transform: scale(.9); }
+  .ctl svg { width: 26px; height: 26px; stroke-width: 3.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ctl.n svg { stroke: var(--no); } .ctl.y svg { stroke: var(--yes); }
+  .ctl.f { width: 46px; height: 46px; } .ctl.f svg { width: 20px; stroke: #cfc6da; stroke-width: 2.6; }
+
+  .end { position: absolute; inset: 0; display: none; place-items: center; text-align: center; }
+  .end.on { display: grid; animation: pop .5s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .end h2 { font-family: Unbounded, sans-serif; font-size: 44px; margin: 0; }
+  .end p { color: #cfc6da; font-weight: 700; margin: 8px 0 20px; }
+  .end button { border: 0; border-radius: 99px; padding: 13px 22px; font: 800 15px Manrope, sans-serif; background: var(--accent); color: var(--ink); cursor: pointer; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #000c; padding: 8px 14px; border-radius: 99px;
+           font-size: 13px; font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .confetti { position: fixed; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 20; animation: fall 1s ease-out forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+  /* new game */
+  .setup { display: none; flex: 1; width: 100%; max-width: 420px; min-height: 0; overflow-y: auto; padding: 8px 2px 20px; -webkit-overflow-scrolling: touch; }
+  body.setup-on .setup { display: block; } body.setup-on .stage, body.setup-on .controls, body.setup-on .score { display: none; }
+  .setup h1 { font: 800 28px/1.1 Unbounded, sans-serif; margin: 10px 0 20px; letter-spacing: -.02em; }
+  .setup section { margin-bottom: 24px; }
+  .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sh h2 { font: 800 16px Manrope, sans-serif; margin: 0; }
+  .sh button { border: 0; background: none; color: var(--accent); font: 700 14px Manrope, sans-serif; padding: 10px 0 10px 16px; cursor: pointer; }
+  .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .blk { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 14px; background: var(--bg2); cursor: pointer; font-weight: 800; font-size: 15px; }
+  .blk input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+  .blk .box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #6d6479; display: grid; place-items: center; }
+  .blk input:checked ~ .box { background: var(--c); border-color: var(--c); }
+  .blk input:checked ~ .box::after { content: ""; width: 11px; height: 6px; border: solid #fff; border-width: 0 0 3px 3px; transform: translateY(-1px) rotate(-45deg); }
+  .blk input:focus-visible ~ .box, .setup button:focus-visible, .cnt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .blk small { margin-left: auto; color: #b3a9c0; font-weight: 700; font-size: 13px; }
+  .counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .counts button, .cnt { min-width: 0; height: 48px; border: 2px solid transparent; border-radius: 14px; background: var(--bg2); color: inherit; font: 800 15px Manrope, sans-serif; text-align: center; cursor: pointer; }
+  .counts button.on { border-color: var(--accent); color: var(--accent); }
+  .own { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-weight: 700; color: #cfc6da; }
+  .cnt { width: 96px; font-size: 16px; user-select: text; -webkit-user-select: text; }
+  .big-btn { width: 100%; border: 0; border-radius: 16px; min-height: 56px; padding: 12px; font: 800 17px Manrope, sans-serif; background: var(--accent); color: var(--ink); cursor: pointer; }
+  .big-btn:disabled { opacity: .4; cursor: default; }
+  .big-btn.alt { background: var(--bg2); color: #f4eef9; margin-bottom: 20px; }
+  .logo, .pill { white-space: nowrap; }
+  .menu { display: grid; place-items: center; width: 44px; height: 36px; border: 0; background: var(--bg2); color: #cfc6da; border-radius: 99px; padding: 0; cursor: pointer; }
+
+  /* hidden player; shown blurred only if the phone wants one real tap to allow sound */
+  #ytbox { position: fixed; left: -400px; bottom: 0; width: 220px; height: 140px; }
+  #ytbox.unlock { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 30; border-radius: 16px; overflow: hidden; }
+  #ytbox.unlock iframe { filter: blur(18px) saturate(.4); }
+  #unlockMsg { position: fixed; inset: 0; background: #000b; z-index: 29; display: none; place-items: center; padding: 24px; text-align: center; font-weight: 800; }
+  #unlockMsg.on { display: grid; }
+  #unlockMsg div { margin-top: 200px; }
+</style>
+</head>
+<body class="setup-on">
+<header>
+  <div class="logo">Пісні <span>для Ксю</span></div>
+  <div class="score">
+    <div class="pill y" id="sp" title="бали">★ <b>0</b></div>
+    <div class="pill l" id="sl" title="залишилось">0</div>
+    <button class="menu" id="bMenu" aria-label="Меню, нова гра"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main class="setup" id="setup">
+  <h1>Нова гра</h1>
+  <button class="big-btn alt" id="resume" hidden></button>
+  <section><div class="sh"><h2>Українські</h2><button data-all="ua"></button></div><div class="blocks" id="bUa"></div></section>
+  <section><div class="sh"><h2>Іноземні</h2><button data-all="en"></button></div><div class="blocks" id="bEn"></div></section>
+  <section><div class="sh"><h2>Скільки пісень</h2></div>
+    <div class="counts" id="counts"></div>
+    <label class="own">Або своє число<input class="cnt" id="cnt" type="number" inputmode="numeric" min="1"></label></section>
+  <button class="big-btn" id="go"></button>
+</main>
+
+<div class="stage">
+  <div class="deck" id="deck"></div>
+  <div class="end" id="end">
+    <div><h2 id="endScore"></h2><p id="endText"></p><button id="again">Нова гра</button></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="ctl n" id="bNo" aria-label="Не вгадали"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="ctl f" id="bFlip" aria-label="Перевернути"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg></button>
+  <button class="ctl y" id="bYes" aria-label="Вгадали"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="unlockMsg"><div>Телефон просить один дотик до плеєра 👆<br><small style="opacity:.7;font-weight:600">натисни на розмитий квадрат — далі все працюватиме саме</small></div></div>
+<div id="ytbox"><div id="yt"></div></div>
+
+<script>
+// the block comes from language + year, so a new song lands in the right one by itself
+const BLOCKS = [
+  { k: 'u6080', ua: true, to: 1989, name: '60–80-ті', c: '#b5462f' }, { k: 'u90', ua: true, to: 1999, name: '90-ті', c: '#c2861a' },
+  { k: 'u2000', ua: true, to: 2009, name: '2000-ні', c: '#2d62b8' }, { k: 'u2010', ua: true, to: 2019, name: '2010-ті', c: '#7a49b5' }, { k: 'u2020', ua: true, to: 9999, name: '2020-ті', c: '#1b8a6b' },
+  { k: 'f6070', ua: false, to: 1979, name: '60–70-ті', en: '60–70s', c: '#d9622b' }, { k: 'f80', ua: false, to: 1989, name: '80-ті', en: '80s', c: '#d6337f' },
+  { k: 'f90', ua: false, to: 1999, name: '90-ті', en: '90s', c: '#7b4fd6' }, { k: 'f2000', ua: false, to: 2009, name: '2000-ні', en: '2000s', c: '#2f7fd8' },
+  { k: 'f2010', ua: false, to: 2019, name: '2010-ті', en: '2010s', c: '#16a3a0' }, { k: 'f2020', ua: false, to: 9999, name: '2020-ті', en: '2020s', c: '#4a9e3a' },
+];
+const blockOf = c => BLOCKS.find(b => b.ua === c.ua && c.year <= b.to);
+const T = {
+  ua: { artist: 'Хто виконавець?', title: 'Як називається пісня?', block: 'Яка епоха?', opts: '60–80-ті / 90-ті / 2000-ні / 2010-ті / 2020-ті', tap: 'двічі торкнись картки, щоб перевернути', play: 'слухати відрізок',
+        kArtist: 'Виконавець', kTitle: 'Пісня', kBlock: 'Епоха', mark: 'відміть, що вгадали', full: 'Вся пісня', pause: 'Пауза', lang: 'UA' },
+  en: { artist: 'Who is the artist?', title: "What's the song title?", block: 'Which era?', opts: '60–70s / 80s / 90s / 2000s / 2010s / 2020s', tap: 'double-tap the card to flip', play: 'play the clip',
+        kArtist: 'Artist', kTitle: 'Song', kBlock: 'Era', mark: 'tap what you got right', full: 'Full song', pause: 'Pause', lang: 'EN' },
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const PLAY = '<svg class="p" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="s" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+
+let all = [], deck = [], pos = 0, score = 0;
+// 1 point each for artist, title, era and the lyric question
+const MAX = 4;
+const pts = (n, ua = true) => ua ? (n % 10 === 1 && n % 100 !== 11 ? 'бал' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'бали' : 'балів') : (n === 1 ? 'pt' : 'pts');
+let player, ready = false, mode = null, playingId = null, unlockTimer = null;
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function cardEl(c, n) {
+  const t = c.ua ? T.ua : T.en, el = document.createElement('div');
+  el.className = 'card'; el.style.setProperty('--c', blockOf(c).c); el.dataset.id = c.id;
+  const R = 46, L = 2 * Math.PI * R;
+  el.innerHTML = `
+    <div class="stamp y">${c.ua ? 'ВГАДАЛИ' : 'GOT IT'}</div><div class="stamp n">${c.ua ? 'МИМО' : 'NOPE'}</div>
+    <div class="inner">
+      <div class="face front">
+        <div class="top"><span class="num">№ ${String(n).padStart(2, '0')}</span><span class="lang">${t.lang}</span></div>
+        <div class="play-wrap">
+          <button class="play" aria-label="${t.play}">
+            <span class="vinyl"></span>
+            <svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${R}"/><circle class="fg" cx="50" cy="50" r="${R}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/></svg>
+            <span class="label">${PLAY}</span>
+          </button>
+          <span class="hint-play">${t.play}</span>
+        </div>
+        <ol class="qs"><li>${t.artist}</li><li>${t.title}</li><li><span>${t.block} <span class="opts">(${t.opts})</span></span></li><li class="big">${esc(c.q)}</li></ol>
+        <div class="foot">${t.tap}</div>
+      </div>
+      <div class="face back">
+        <div class="top"><span class="num">№ ${String(n).padStart(2, '0')}</span><span class="gain">${t.mark}</span><span>${t.lang}</span></div>
+        <div class="ans">
+          <div class="pt"><div class="k">${t.kArtist}</div><div class="artist">${esc(c.artist)}</div><span class="chk"></span></div>
+          <div class="pt"><div class="k">${t.kTitle}</div><div class="title">${esc(c.title)}</div><span class="chk"></span></div>
+          <div class="pt"><div class="k">${t.kBlock}</div><div class="era">${blockOf(c).en || blockOf(c).name} · ${c.year}</div><span class="chk"></span></div>
+          <div class="pt qa"><div class="q">${esc(c.q)}</div><div class="a">${esc(c.a)}</div><span class="chk"></span></div>
+        </div>
+        <div class="full"><button class="fullbtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg><span>${t.full}</span></button><div class="seek"><div class="bar"><i></i><b></b></div><div class="tm"><span class="cur">0:00</span><span class="dur"></span></div></div></div>
+      </div>
+    </div>`;
+  el._ring = el.querySelector('.ring .fg'); el._L = L;
+  el.querySelector('.play').addEventListener('click', e => { e.stopPropagation(); toggleClip(c, el); });
+  el.querySelector('.fullbtn').addEventListener('click', e => { e.stopPropagation(); toggleFull(c, el); });
+  bindSeek(c, el);
+  el.querySelectorAll('.pt').forEach(r => r.addEventListener('click', e => {
+    e.stopPropagation(); r.classList.toggle('on');
+    const n = el.querySelectorAll('.pt.on').length, g = el.querySelector('.gain');
+    g.textContent = n ? `+${n} ${pts(n, c.ua)}` : t.mark; g.classList.toggle('has', n > 0);
+    navigator.vibrate?.(8);
+  }));
+  bindSwipe(el);
+  return el;
+}
+
+function layout() {
+  const els = [...$('deck').children];
+  els.forEach((el, i) => { const d = els.length - 1 - i; el.dataset.depth = Math.min(d, 3); el.style.zIndex = 10 - d; if (d > 0) el.style.transform = ''; });
+  $('sp').querySelector('b').textContent = score; $('sl').textContent = `${deck.length - pos} / ${deck.length}`;
+  const top = topCard();
+  if (top && ready) { const c = deck[pos]; player.cueVideoById({ videoId: c.v, startSeconds: c.start }); playingId = null; mode = null; }
+}
+function topCard() { const els = $('deck').children; return els[els.length - 1]; }
+
+function fill() {
+  // keep 3 cards in the DOM: the top one and two underneath
+  const d = $('deck');
+  while (d.children.length < 3 && pos + d.children.length < deck.length) {
+    const k = pos + d.children.length, el = cardEl(deck[k], k + 1);
+    d.insertBefore(el, d.firstChild);
+  }
+  layout();
+  if (pos >= deck.length) finish();
+}
+
+/* ---------- new game ---------- */
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('mq.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('mq.' + k, JSON.stringify(v)); } catch {} } };
+const COUNTS = [10, 20, 40, 60];
+let want = store.get('count', 20), picked = new Set(store.get('blocks', BLOCKS.map(b => b.k)));   // want: a number or 'all'
+const pool = () => all.filter(c => picked.has(blockOf(c).k));
+const songs = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'пісня' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'пісні' : 'пісень');
+
+function openSetup() {
+  if (deck.length) stop();
+  document.body.classList.add('setup-on');
+  for (const [box, ua] of [['bUa', true], ['bEn', false]])
+    $(box).innerHTML = BLOCKS.filter(b => b.ua === ua).map(b => `<label class="blk" style="--c:${b.c}"><input type="checkbox" value="${b.k}"><span class="box"></span>${b.name}<small>${all.filter(c => blockOf(c) === b).length}</small></label>`).join('');
+  $('counts').innerHTML = [...COUNTS, 'all'].map(n => `<button data-n="${n}">${n === 'all' ? 'Всі' : n}</button>`).join('');
+  $('cnt').value = want === 'all' || COUNTS.includes(want) ? '' : want;
+  const left = deck.length - pos, saved = left > 0 && pos + score > 0;
+  $('resume').hidden = !saved; $('resume').textContent = `Продовжити гру: картка ${pos + 1} з ${deck.length}`;
+  paintSetup(); $('setup').scrollTop = 0;
+}
+function paintSetup() {
+  document.querySelectorAll('.blk input').forEach(i => i.checked = picked.has(i.value));
+  document.querySelectorAll('[data-all]').forEach(b => { const ks = BLOCKS.filter(x => x.ua === (b.dataset.all === 'ua')).map(x => x.k); b.textContent = ks.every(k => picked.has(k)) ? 'Зняти всі' : 'Вибрати всі'; });
+  document.querySelectorAll('#counts button').forEach(b => b.classList.toggle('on', b.dataset.n === String(want)));
+  const have = pool().length, n = want === 'all' ? have : Math.min(want, have);
+  $('go').disabled = !n; $('go').textContent = n ? `Почати · ${songs(n)}` : 'Вибери хоча б один блок';
+}
+function save() { store.set('game', { ids: deck.map(c => c.id), pos, score }); }
+function newGame() {
+  store.set('blocks', [...picked]); store.set('count', want);
+  // songs not played yet come first, so a second evening does not repeat the first one
+  const p = pool(), n = want === 'all' ? p.length : Math.min(want, p.length), old = new Set(store.get('played', []));
+  const fresh = shuffle(p.filter(c => !old.has(c.id))), seen = shuffle(p.filter(c => old.has(c.id)));
+  if (fresh.length < n) store.set('played', [...old].filter(id => !p.some(c => c.id === id)));
+  deck = shuffle([...fresh, ...seen].slice(0, n)); pos = 0; score = 0; save(); showGame();
+}
+function showGame() { document.body.classList.remove('setup-on'); $('deck').innerHTML = ''; $('end').classList.remove('on'); fill(); }
+$('setup').addEventListener('change', e => {
+  if (e.target.type === 'checkbox') { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); paintSetup(); }
+});
+$('cnt').addEventListener('input', e => { const n = Math.floor(+e.target.value); want = n > 0 ? n : 20; paintSetup(); });
+$('setup').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.n) { want = b.dataset.n === 'all' ? 'all' : +b.dataset.n; $('cnt').value = ''; paintSetup(); }
+  if (b.dataset.all) { const ks = BLOCKS.filter(x => x.ua === (b.dataset.all === 'ua')).map(x => x.k), off = ks.every(k => picked.has(k)); ks.forEach(k => off ? picked.delete(k) : picked.add(k)); paintSetup(); }
+});
+$('go').onclick = newGame; $('resume').onclick = showGame; $('bMenu').onclick = openSetup;
+
+/* ---------- swipe ---------- */
+let lastTap = 0;
+function bindSwipe(el) {
+  let x0, y0, dx = 0, moved = false, id = null;
+  el.addEventListener('pointerdown', e => {
+    if (el !== topCard() || e.target.closest('button, .seek, .pt')) return;
+    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; el.setPointerCapture(id); el.classList.add('dragging');
+  });
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    dx = e.clientX - x0; const dy = e.clientY - y0;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+    el.style.transform = `translate(${dx}px, ${dy * .25}px) rotate(${dx / 18}deg)`;
+    el.querySelector('.stamp.y').style.opacity = Math.max(0, Math.min(1, dx / 90));
+    el.querySelector('.stamp.n').style.opacity = Math.max(0, Math.min(1, -dx / 90));
+  });
+  const up = e => {
+    if (e.pointerId !== id) return; id = null; el.classList.remove('dragging');
+    if (!moved) {
+      el.style.transform = '';
+      const t = performance.now();
+      if (t - lastTap < 350) { lastTap = 0; flip(); } else { lastTap = t; }
+      return;
+    }
+    if (Math.abs(dx) > 90) decide(dx > 0);
+    else { el.style.transform = ''; el.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0); }
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+
+function flip() { const el = topCard(); if (el) el.classList.toggle('flipped'); }
+
+function decide(ok) {
+  const el = topCard(); if (!el || el._gone) return; el._gone = true;
+  stop();
+  // right/✓ counts the ticked rows (all 4 if none were ticked), left/✗ gives nothing
+  const c = deck[pos], ticked = el.querySelectorAll('.pt.on').length, got = ok ? (ticked || MAX) : 0;
+  if (ok && got < MAX) el.querySelector('.stamp.y').textContent = `+${got}`;
+  el.querySelector(ok ? '.stamp.y' : '.stamp.n').style.opacity = 1;
+  el.style.transform = `translate(${ok ? 140 : -140}vw, -4vh) rotate(${ok ? 28 : -28}deg)`;
+  el.style.opacity = 0;
+  score += got;
+  const pill = $('sp'); pill.classList.add('bump'); setTimeout(() => pill.classList.remove('bump'), 250);
+  if (got === MAX) confetti(); else { $('deck').classList.add('shake'); setTimeout(() => $('deck').classList.remove('shake'), 400); }
+  navigator.vibrate?.(ok ? 15 : [10, 40, 10]);
+  pos++; save(); store.set('played', [...new Set([...store.get('played', []), c.id])]);
+  setTimeout(() => { el.remove(); fill(); }, 320);
+}
+
+function confetti() {
+  const r = $('deck').getBoundingClientRect(), cols = ['#3fbf7f', '#ffb547', '#f7f1e5', '#16a3a0', '#d6337f'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('i'); p.className = 'confetti';
+    p.style.left = (r.left + r.width * .75) + 'px'; p.style.top = (r.top + r.height * .35) + 'px'; p.style.background = cols[i % cols.length];
+    p.style.setProperty('--dx', (Math.random() * 220 - 60) + 'px'); p.style.setProperty('--dy', (Math.random() * 260 - 160) + 'px');
+    p.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+  }
+}
+
+function finish() {
+  stop();
+  const max = deck.length * MAX;
+  $('endScore').textContent = `${score} / ${max}`;
+  const pct = score / Math.max(1, max);
+  $('endText').textContent = pts(score) + ' · ' + (pct > .8 ? 'Музична енциклопедія 🎧' : pct > .5 ? 'Дуже непогано!' : pct > .25 ? 'Є куди рости 😉' : 'Ну, головне — пісні гарні');
+  $('end').classList.add('on');
+}
+
+/* ---------- player: the front only ever plays the clip window ---------- */
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('yt', { width: 220, height: 140, playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, fs: 0, iv_load_policy: 3 },
+    events: { onReady: () => { ready = true; if (topCard()) layout(); }, onStateChange } });
+}
+function onStateChange(e) {
+  if (e.data === YT.PlayerState.PLAYING) {
+    clearTimeout(unlockTimer); $('ytbox').classList.remove('unlock'); $('unlockMsg').classList.remove('on');
+  }
+  if (e.data === YT.PlayerState.ENDED && mode === 'full') stop();
+}
+function toggleClip(c, el) {
+  if (!ready) return toast('Плеєр ще вантажиться…');
+  if (mode === 'clip' && playingId === c.id && player.getPlayerState() === YT.PlayerState.PLAYING) return stop();
+  mode = 'clip'; playingId = c.id;
+  player.seekTo(c.start, true); player.playVideo(); setBtn(el, true); watchUnlock();
+}
+function toggleFull(c, el) {
+  if (!ready) return toast('Плеєр ще вантажиться…');
+  // pause keeps the position, so the next press resumes where the seek bar is
+  if (mode === 'full' && playingId === c.id && player.getPlayerState() === YT.PlayerState.PLAYING) { player.pauseVideo(); setBtn(el, false); return; }
+  if (mode !== 'full' || playingId !== c.id) player.seekTo(0, true);
+  mode = 'full'; playingId = c.id; player.playVideo(); setBtn(el, true); watchUnlock();
+}
+const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function showPos(el, t, d) {
+  const f = d ? Math.min(1, Math.max(0, t / d)) : 0;
+  el.querySelector('.bar i').style.width = el.querySelector('.bar b').style.left = (100 * f) + '%';
+  el.querySelector('.tm .cur').textContent = fmt(t); if (d) el.querySelector('.tm .dur').textContent = fmt(d);
+}
+function bindSeek(c, el) {
+  const box = el.querySelector('.seek');
+  let id = null, frac = 0;
+  const at = e => { const r = box.querySelector('.bar').getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+  box.addEventListener('pointerdown', e => {
+    if (!ready) return toast('Плеєр ще вантажиться…');
+    e.stopPropagation(); id = e.pointerId; box.setPointerCapture(id); box.classList.add('drag'); el._seeking = true;
+    frac = at(e); showPos(el, frac * (player.getDuration() || 0), player.getDuration());
+  });
+  box.addEventListener('pointermove', e => { if (e.pointerId !== id) return; frac = at(e); showPos(el, frac * (player.getDuration() || 0), player.getDuration()); });
+  const up = e => {
+    if (e.pointerId !== id) return; id = null; box.classList.remove('drag');
+    if (mode !== 'full' || playingId !== c.id) { mode = 'full'; playingId = c.id; setBtn(el, true); }
+    player.playVideo(); watchUnlock();
+    // a freshly cued video may not know its length yet: wait for it, then jump
+    const go = (n = 0) => { const d = player.getDuration(); if (d) { player.seekTo(frac * d, true); lastT = -1; el._seeking = false; } else if (n < 40) setTimeout(() => go(n + 1), 100); else el._seeking = false; };
+    go();
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+}
+function stop() {
+  if (ready) player.pauseVideo();
+  const el = topCard(); if (el) setBtn(el, false);
+  if (mode === 'clip' && ready && deck[pos]) player.seekTo(deck[pos].start, true), player.pauseVideo();
+  mode = null; playingId = null;
+}
+function setBtn(el, on) {
+  el.querySelector('.play').classList.toggle('on', on && mode === 'clip');
+  const fb = el.querySelector('.fullbtn span'), t = deck[pos]?.ua ? T.ua : T.en;
+  const playing = on && mode === 'full';
+  fb.textContent = playing ? t.pause : t.full;
+  el.querySelector('.fullbtn svg').innerHTML = playing ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  if (!on) el._ring.style.strokeDashoffset = el._L;
+}
+function watchUnlock() {
+  // some phones block sound until the player itself gets one tap: show it blurred so the title stays hidden
+  clearTimeout(unlockTimer);
+  unlockTimer = setTimeout(() => { if (player.getPlayerState() !== YT.PlayerState.PLAYING && mode) { $('ytbox').classList.add('unlock'); $('unlockMsg').classList.add('on'); } }, 1800);
+}
+let lastT = 0, lastAt = 0;
+function now() {
+  const t = player.getCurrentTime();
+  if (t !== lastT) { lastT = t; lastAt = performance.now(); return t; }
+  return player.getPlayerState() === YT.PlayerState.PLAYING ? t + (performance.now() - lastAt) / 1000 : t;
+}
+function frame() {
+  requestAnimationFrame(frame);
+  if (!ready || !mode) return;
+  const c = deck[pos], el = topCard(); if (!c || !el || playingId !== c.id) return;
+  const t = now();
+  if (mode === 'clip') {
+    if (t >= c.end || t < c.start - 1) { player.pauseVideo(); player.seekTo(c.start, true); player.pauseVideo(); setBtn(el, false); mode = null; playingId = null; return; }
+    el._ring.style.strokeDashoffset = el._L * (1 - Math.max(0, t - c.start) / (c.end - c.start));
+  } else {
+    if (!el._seeking) showPos(el, t, player.getDuration());
+  }
+}
+requestAnimationFrame(frame);
+
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); }
+
+$('bYes').onclick = () => decide(true);
+$('bNo').onclick = () => decide(false);
+$('bFlip').onclick = flip;
+$('again').onclick = openSetup;
+document.addEventListener('keydown', e => { if (document.body.classList.contains('setup-on')) return; if (e.key === 'ArrowRight') decide(true); if (e.key === 'ArrowLeft') decide(false); if (e.key === ' ') { e.preventDefault(); flip(); } });
+
+fetch('cards.json').then(r => r.json()).then(d => {
+  all = d;
+  const g = store.get('game', null), by = new Map(d.map(c => [c.id, c]));
+  if (g) { deck = g.ids.map(i => by.get(i)).filter(Boolean); if (deck.length === g.ids.length) { pos = g.pos; score = g.score; } else deck = []; }
+  openSetup();
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+});
+</script>
+</body>
+</html>
