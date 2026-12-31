@@ -15,7 +15,7 @@ All data is in `cards.json`. Never edit it by hand: use `python3 tools/quiz.py` 
 1. `pull`, then `todo`: it lists the new songs and the cards with notes.
 2. `info ID ID ...` for up to 6 songs at a time. It prints lyrics with times, year candidates and rejected questions.
 3. Choose a line and write a JSON file in `.cache/`, for example:
-   `[{"id": "yXXXXXXXXXXX", "artist": "Вєрка Сердючка", "title": "Гоп-гоп", "year": 2001, "ua": true, "q": "«І зверху я красива, і знизу…?»", "a": "…нічого", "line": 68.6, "start": 45}]`
+   `[{"id": "yXXXXXXXXXXX", "artist": "Вєрка Сердючка", "title": "Гоп-гоп", "year": 2001, "ua": true, "q": "І зверху я красива, і знизу…?", "a": "…нічого", "line": 68.6, "start": 45}]`
    - `line` = the time of the lyric line that holds the answer; the script works out the clip end right before the answer. Give `end` yourself only if it cannot.
    - `start` = a moment 15-28 s before the end, where a sung line begins, so that the answer is not heard earlier.
    - `ua` = true for songs in Ukrainian. `year` = first release: check it on the web when candidates disagree or only show albums.

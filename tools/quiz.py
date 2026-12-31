@@ -23,7 +23,7 @@ for s in (sys.stdout, sys.stderr):
 # ---------- files ----------
 def load(p):
     with open(p, encoding="utf-8") as f: return json.load(f)
-def dump(cards): return "[\n" + ",\n".join(json.dumps(c, ensure_ascii=False) for c in cards) + "\n]\n"
+def dump(cards): return "[\n" + ",\n".join(json.dumps(c, ensure_ascii=False, separators=(",", ":")) for c in cards) + "\n]\n"
 def write(p, text):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p + ".tmp", "w", encoding="utf-8", newline="\n") as f: f.write(text)
@@ -166,6 +166,9 @@ def oembed(v):
 # ---------- checks ----------
 W = lambda s: re.findall(r"[\w'’]+", str(s or "").lower().replace("’", "'"))
 def norm(s): return "".join(W(re.sub(r"\(.*?\)|\[.*?\]", "", str(s or ""))))
+def bare(s):
+    """a text that is one whole quote loses its outer quotation marks; quotes inside a phrase stay"""
+    m = re.fullmatch(r'[«“„"]([^«»“”„"]*)[»”"]([?.!…]*)', s.strip()); return m[1] + m[2] if m else s.strip()
 STOP = set("the a an of to in on at his her my your i you he she it and that this is was be with for from by as so because they we me на в у з із та і й що як він вона я ти мене тебе його її не бо до від за по це мій твій".split())
 def problems(c, cards):
     """(errors, warnings) of one unapproved card"""
@@ -246,6 +249,8 @@ def set_(path):
     cards = load(CARDS); by = {c["id"]: c for c in cards}
     for r in load(path):
         c = by.get(r.get("id"))
+        for k in ("q", "a"):
+            if r.get(k): r[k] = bare(r[k])
         if not c: print("no such card:", r.get("id")); continue
         if c.get("ok") and not c.get("note"): print("SKIPPED, approved by a person:", c["id"], c["title"]); continue
         if r.get("off"): c["off"] = True; c.pop("note", None); print("switched off", c["id"]); continue

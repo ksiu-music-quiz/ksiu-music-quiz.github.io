@@ -107,6 +107,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const parseT = v => { v = v.trim(); const m = v.match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : /^\d+$/.test(v) ? +v : null; };
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem('mqa.' + k)) ?? d; } catch { return d; } }, set(k, v) { v == null ? localStorage.removeItem('mqa.' + k) : localStorage.setItem('mqa.' + k, JSON.stringify(v)); } };
+// a text that is one whole quote loses its outer quotation marks; quotes inside a phrase stay
+const bare = s => { const m = s.trim().match(/^[«“„"]([^«»“”„"]*)[»”"]([?.!…]*)$/); return m ? m[1] + m[2] : s.trim(); };
 const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 let key = ls.get('key'), cards = [], pend = ls.get('pend', {}), tab = 'review', cur = null, player, ready = false, busy = false, shown = 30;
 // pend: { id: { field: value } } — everything changed here and not saved to GitHub yet; survives closing the page
@@ -238,8 +240,8 @@ async function lyr(c) {
 }
 function paint(c, scroll) {
   const b = box(c); if (!b) return; let last = null;
-  // the quoted line: the question without its brackets, dots and gap
-  const q = (String(c.q || '').match(/[«“"](.*?)(…|\.\.\.|[»”"])/) || [])[1], k = norm(q);
+  // the quoted line: the part in quotation marks, or the start of the question up to its gap
+  const q = (String(c.q || '').match(/[«“"](.*?)(…|\.\.\.|[»”"])/) || String(c.q || '').match(/^(.*?)(…|\.\.\.|_{2,})/) || [])[1], k = norm(q);
   b.querySelectorAll('div').forEach(d => {
     const t = d.dataset.t == null ? null : +d.dataset.t, s = norm(d.textContent.replace(d.querySelector('i')?.textContent || '', ''));
     const inn = t != null && c.end != null && t >= c.start - .5 && t < c.end, qt = k.length > 5 && s.length > 3 && (s.includes(k) || k.includes(s) && s.length > 8);
@@ -320,7 +322,7 @@ function take(text) {
     const c = cards.find(x => x.id === r.id); if (!c || c.ok && !c.note) { res.bad.push(r.title || r.id); continue; }
     if (r.off === true) { put(c, { off: true, note: '' }); res.ok++; continue; }
     if (typeof r.q !== 'string' || typeof r.a !== 'string' || !r.q.trim() || !r.a.trim()) { res.bad.push(c.title); continue; }
-    const f = { q: r.q.trim(), a: r.a.trim(), note: '', ok: null };
+    const f = { q: bare(r.q), a: bare(r.a), note: '', ok: null };
     if (c.q && c.q !== f.q) f.tried = [...(c.tried || []), `${c.q} → ${c.a}`];
     for (const k of ['artist', 'title']) if (typeof r[k] === 'string' && r[k].trim()) f[k] = r[k].trim();
     if (Number.isInteger(r.year) && r.year > 1900 && r.year < 2100) f.year = r.year; if (typeof r.ua === 'boolean') f.ua = r.ua;
