@@ -1,0 +1,19 @@
+# Sets the clip times of new questions: runs by itself after every save of cards.json
+name: Clip times
+on:
+  push:
+    branches: [main]
+    paths: [cards.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: timing, cancel-in-progress: false }
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/quiz.py times
+        env:
+          QUIZ_KEY: ${{ github.token }}

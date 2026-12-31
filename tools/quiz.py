@@ -7,9 +7,10 @@
   python3 tools/quiz.py info ID [ID...]       timed lyrics, year candidates, earlier questions
   python3 tools/quiz.py set FILE.json         write questions: [{"id","q","a","line","start","end","artist","title","year","ua"}]
   python3 tools/quiz.py check                 check every card that is not approved yet
+  python3 tools/quiz.py times                 set the clip times of questions that have none (GitHub runs this after every save)
   python3 tools/quiz.py publish               check, then send the changes to GitHub (needs key.txt)
 """
-import base64, difflib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, difflib, itertools, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = "ksiu-music-quiz/ksiu-music-quiz.github.io"
@@ -109,7 +110,15 @@ def timed_ytm(v):
     return []
 def length(v):
     r = jget("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {**client("ANDROID", "20.10.38"), "videoId": v})
-    return int(r.get("videoDetails", {}).get("lengthSeconds", 0) or 0)
+    n = int(r.get("videoDetails", {}).get("lengthSeconds", 0) or 0)
+    if n: return n
+    # the player refuses servers; YouTube Music still tells the length
+    r = jget("https://music.youtube.com/youtubei/v1/next?prettyPrint=false", {**client("WEB_REMIX", "1.20241111.01.00"), "videoId": v})
+    for x in find(r, "playlistPanelVideoRenderer"):
+        if x.get("videoId") == v:
+            t = "".join(y.get("text", "") for y in x.get("lengthText", {}).get("runs", []))
+            if re.fullmatch(r"[\d:]+", t): return sum(int(y) * 60 ** i for i, y in enumerate(reversed(t.split(":"))))
+    return 0
 def lrc(s): return [[int(m[1]) * 60 + float(m[2]), m[3].strip()] for m in re.finditer(r"\[(\d+):([\d.]+)\](.*)", s or "")]
 def same_text(a, b):
     A, B = set(" ".join(x for _, x in a).lower().split()), set(" ".join(x for _, x in b).lower().split())
@@ -213,6 +222,85 @@ def predict(L, line, answer):
     nxt = next((x for x, _ in L[n + 1:] if x > t + .5), t + 4)
     return max(round(t), round(t + min(nxt - t, syl(w) * .42 + .6) * syl(w[:p]) / syl(w) - .6))
 
+# ---------- clip times for questions made in a plain chat ----------
+def has(words, text):
+    t = set(W(text)); return sum(1 for x in words if x in t) / max(1, len(words))
+def clip(L, c):
+    """(start, end) of the best place where the question's line is sung, or None"""
+    L = [[t, s] for t, s in L if s]; want = set(W(c.get("line") or c["q"])); ans = [x for x in W(re.sub(r"\(.*?\)", "", c["a"])) if x not in STOP] or W(c["a"])
+    if not want or not ans: return None
+    best = []
+    for n, (t, s) in enumerate(L):
+        two = s + " " + (L[n + 1][1] if n + 1 < len(L) and L[n + 1][0] - t < 12 else "")
+        if has(ans, two) < .6: continue
+        fit = max(difflib.SequenceMatcher(None, W(c.get("line") or c["q"]), W(x)).ratio() for x in (s, two))
+        if has(ans, s) >= .6: at = n
+        elif has(ans, L[n + 1][1]) >= .6: at = n + 1
+        else: at = n   # the answer runs over the line break
+        end = predict(L, L[at][0], c["a"]) or int(L[at][0])
+        if end < 5: continue
+        starts = [int(x) for x, _ in L if 15 <= end - x <= 28]
+        start = min(starts, key=lambda x: abs(end - x - 22)) if starts else max(0, end - 22)
+        inside = [x for u, x in L if start - .5 <= u < L[at][0]]
+        best.append((fit >= .5, not any(has(ans, x) == 1 for x in inside), end - start >= 12, len(inside) >= 1, round(fit, 1), -end, start, end))
+    best = max(best, default=None)
+    return (best[6], best[7]) if best and (best[0] or not c.get("line")) else None
+def people(c):
+    return [x.strip() for x in re.split(r"\s*(?:,|&| x | feat\.? | ft\.? | та | і )\s*", c["artist"], flags=re.I) if len(norm(x)) > 1] or [c["artist"]]
+def timed_texts(c):
+    """every timed text of this song in LRCLIB: [(length, number, lines)]"""
+    title, out = re.sub(r"\(.*?\)|\[.*?\]", "", c["title"]).strip(), {}
+    for who in dict.fromkeys([c["artist"], *people(c)][:4]):
+        hits = jget("https://lrclib.net/api/search?" + urllib.parse.urlencode({"q": f"{who} {title}"}))
+        for h in hits if isinstance(hits, list) else []:
+            if h.get("syncedLyrics") and norm(title) in norm(h["trackName"]) and any(norm(x) in norm(h["artistName"]) for x in people(c)): out[h["id"]] = (h["duration"], h["id"], lrc(h["syncedLyrics"]))
+    return list(out.values())
+def other_versions(c):
+    """official uploads of the same song: a music video often has no timed lyrics while the audio track has"""
+    title, names = norm(c["title"]), [norm(x) for x in people(c)]
+    n = jget("https://music.youtube.com/youtubei/v1/search?prettyPrint=false", {**client("WEB_REMIX", "1.20241111.01.00"), "query": f'{c["artist"]} {c["title"]}'})
+    for v in [x for x in dict.fromkeys(e.get("videoId") for e in find(n, "watchEndpoint")) if x and x != c["v"]][:8]:
+        t, a = oembed(v)
+        if re.search(r"live|remix|cover|karaoke|sped|slowed|instrumental|acoustic|концерт|ремікс|кавер|наживо|мінус", t, re.I) and not re.search(r"live|remix|acoustic|ремікс", c["title"], re.I): continue
+        if title and title in norm(t) and any(x in norm(a + " " + t) for x in names): yield v
+def time_one(c):
+    """fields to write: times (and another video if only that one has timed lyrics), or notime when nothing was found"""
+    try:
+        texts = None
+        for v in itertools.chain([c["v"]], other_versions(c)):
+            other = {} if v == c["v"] else {"v": v, "l": None}
+            L = timed_ytm(v); got = clip(L, c) if L else None
+            if got: return {"start": got[0], "end": got[1], **other}
+            if texts is None: texts = timed_texts(c)
+            dur = length(v) if texts else 0   # a text fits only a recording of the same length
+            for d, n, L in sorted(texts, key=lambda x: abs(x[0] - dur)):
+                if not dur or abs(d - dur) > 2: break
+                got = clip(L, c)
+                if got: return {"start": got[0], "end": got[1], **other, "l": n}
+    except Exception as e: print("  failed:", c["id"], type(e).__name__, e)
+    return {"notime": True}
+def times():
+    key(True); seen = set()
+    # what the GitHub robot could not find is tried again on a home computer: more songs are available there
+    wait = lambda c: c.get("q") and c.get("a") and c.get("end") is None and not c.get("off") and not (c.get("notime") and os.environ.get("GITHUB_ACTIONS"))
+    for _ in range(4):
+        cards, sha = remote(); todo_ = [c for c in cards if wait(c) and (c["id"], c["q"]) not in seen]; seen |= {(c["id"], c["q"]) for c in todo_}
+        if not todo_: return print("Every question has its clip.")
+        with ThreadPoolExecutor(4) as p: done = {c["id"]: (c["q"], c["a"], f) for c, f in zip(todo_, p.map(time_one, todo_))}
+        for i, x in done.items(): print(i, x[2])
+        for a in range(4):
+            if a: cards, sha = remote()
+            for c in cards:   # only cards whose question is still the one that was timed
+                q, a_, f = done.get(c["id"], (None, None, None))
+                if f and wait(c) and (c["q"], c["a"]) == (q, a_):
+                    c.pop("notime", None); c.update(f)
+                    if "end" in f: c.pop("line", None)
+                    for k in [k for k, v in c.items() if v is None]: del c[k]
+            try: github("PUT", {"message": f"Clip times: {len(done)} cards", "content": base64.b64encode(dump(cards).encode()).decode(), "sha": sha, "author": AUTHOR, "committer": AUTHOR}); break
+            except urllib.error.HTTPError as e:
+                if e.code != 409 or a == 3: raise
+                time.sleep(1)
+
 # ---------- commands ----------
 def is_new(c): return not c.get("q") and not c.get("off")
 def add(links):
@@ -263,8 +351,7 @@ def set_(path):
         if c.get("q") and r.get("q") and r["q"] != c["q"]: c["tried"] = c.get("tried", []) + [f'{c["q"]} → {c["a"]}']
         for k in ("q", "a", "start", "end", "artist", "title", "year", "ua", "v"):
             if r.get(k) is not None: c[k] = r[k]
-        c.pop("note", None)
-        c.pop("ok", None)
+        for k in ("note", "ok", "line", "notime"): c.pop(k, None)
         p = os.path.join(CACHE, "lyrics", c["id"] + ".json")
         if os.path.exists(p) and load(p).get("l"): c["l"] = load(p)["l"]
         e, w = problems(c, cards); print(f'{c["id"]} {c["title"]} | {c.get("start")}-{c.get("end")} | {c.get("q")} → {c.get("a")}', *["\n   ERROR " + x for x in e], *["\n   warning " + x for x in w])
@@ -278,5 +365,6 @@ if __name__ == "__main__":
     elif cmd == "info" and a[1:]: info(a[1:])
     elif cmd == "set" and a[1:]: set_(a[1])
     elif cmd == "check": sys.exit(1 if check(load(CARDS)) else 0)
+    elif cmd == "times": times()
     elif cmd == "publish": publish()
     else: print(__doc__)
