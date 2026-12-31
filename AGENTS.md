@@ -22,7 +22,7 @@ All data is in `cards.json`. Never edit it by hand: use `python3 tools/quiz.py` 
    - A song that must not be in the game (Russian language, duplicate): `{"id": "...", "off": true}`, and tell the person why.
 4. `set FILE.json`. Fix every ERROR. Look at every warning and fix it unless there is a good reason.
 5. Repeat until `todo` shows nothing, then `check`, then `publish`.
-6. Tell the person how many cards wait for them under «На перевірку», and name the ones you are unsure about.
+6. Tell the person how many cards wait for them under «На перевірку Ксюшею», and name the ones you are unsure about.
 
 ## Never
 - Never set `ok`: only the person approves a card, in the admin page. Only approved cards appear in the game.
