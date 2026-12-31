@@ -799,6 +799,6 @@
 {"id":"k1009","ua":true,"artist":"Stas Koroliov","title":"Добре, що це є","year":2026,"v":"W4V2u0BDk0w","start":21,"end":47,"q":"«Добре, що…» — якою мовою?","a":"Українською","ok":true},
 {"id":"s0443","ua":true,"artist":"The Soul Delusion","title":"Секс за містом","year":2026,"v":"kMfvOctinp4","start":10,"end":36,"q":"Котра скоро година ночі?","a":"Друга","ok":true,"l":41925315},
 {"id":"s1149","ua":true,"artist":"Вєрка Сердючка","title":"Два бокали просекко","year":2026,"v":"Sv9VkNbYd7M","start":36,"end":59,"q":"Два бокали просекко — і хай люди скажуть, що я…?","a":"…божевільна","ok":true},
-{"id":"yoH5MPhweLJc","ua":true,"artist":"DOROFEEVA & VOLODYMYR DANTES","title":"ПАРАЛЕЛЬНІ","v":"oH5MPhweLJc","q":"А наші почуття стабільно ненадійні, у нас це…?","a":"…спільне","year":2026,"line":"У нас це спільне","tried":["«Ми паралельні, які колись перетиналися, але ні, тому що діють тут закони…?» → …геометрії"]},
-{"id":"ycXJIkWo-cTY","ua":true,"artist":"NIKITIN feat. Maria Nikitina","title":"Я хочу як білка","v":"cXJIkWo-cTY","q":"Я хочу як білка, …?","a":"…стрибати по гілках","line":"Я хочу як білка, стрибати по гілках","year":2026}
+{"id":"yoH5MPhweLJc","ua":true,"artist":"DOROFEEVA & VOLODYMYR DANTES","title":"ПАРАЛЕЛЬНІ","v":"oH5MPhweLJc","q":"А наші почуття стабільно ненадійні, у нас це…?","a":"…спільне","year":2026,"line":"У нас це спільне","tried":["«Ми паралельні, які колись перетиналися, але ні, тому що діють тут закони…?» → …геометрії"],"notime":true},
+{"id":"ycXJIkWo-cTY","ua":true,"artist":"NIKITIN feat. Maria Nikitina","title":"Я хочу як білка","v":"cXJIkWo-cTY","q":"Я хочу як білка, …?","a":"…стрибати по гілках","line":"Я хочу як білка, стрибати по гілках","year":2026,"notime":true}
 ]
