@@ -64,6 +64,8 @@
   .res b { display: block; font-size: 16px; } .res ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; max-height: 26vh; overflow-y: auto; } .res li span { color: var(--muted); }
   .wait { color: var(--accent); font-size: 13px; font-weight: 700; margin-top: 8px; }
   .era .tag { white-space: nowrap; }
+  .way { display: block; width: 100%; text-align: left; padding: 12px 14px; margin: 8px 0; border: 1px solid var(--line); } .way:hover { border-color: var(--accent); } .way span { display: block; margin-top: 3px; color: var(--muted); font-weight: 500; font-size: 14px; }
+  .link { min-height: 0; padding: 4px; background: none; color: var(--accent); font-size: inherit; }
   .once { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; } .once summary { cursor: pointer; font-weight: 700; } .once ol { margin: 10px 0; padding-left: 20px; }
   .own { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .own button { min-height: 26px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); background: none; border-radius: 7px; } .own button[aria-pressed=true] { background: #3a4d78; border-color: #6f8fd6; }
   .bv { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; padding: 14px 0; align-items: start; }
@@ -113,16 +115,22 @@
 
 <dialog id="dGpt"><h2>Питання через ChatGPT</h2>
   <p class="hint">Якщо користуєшся Codex, просто напиши йому «опрацюй нові пісні й нотатки». Це вікно для звичайного ChatGPT.</p>
+  <div id="gptAsk"><p><b>Як тобі зручніше користуватися ChatGPT?</b></p>
+    <button class="way" data-way="project"><b>Проєкт</b><span>Один раз вставляєш інструкцію, далі копіюєш тільки пісні.</span></button>
+    <button class="way" data-way="chat"><b>Окремі чати</b><span>Нічого не налаштовуєш: щоразу копіюється все разом, інструкція і пісні.</span></button>
+    <p class="hint">Вибір можна змінити будь-коли.</p></div>
+  <div id="gptMain">
   <details class="once" id="gptOnce"><summary>Перший раз: налаштуй проєкт</summary>
     <ol><li>У ChatGPT створи новий проєкт, наприклад «Музичний квіз».</li><li>Відкрий у ньому налаштування або меню «⋯» і знайди інструкції проєкту.</li><li>Скопіюй інструкцію кнопкою нижче, встав туди й збережи.</li></ol>
     <div class="bar"><button id="gptRules">Скопіювати інструкцію</button></div>
     <p class="hint">Далі питай тільки в цьому проєкті: правила він уже знає.</p></details>
   <p id="gptNew" class="res had" hidden>Правила оновилися. Скопіюй інструкцію ще раз і заміни її в проєкті.</p>
-  <p><b>1.</b> Скопіюй пісні й встав їх у новий чат у проєкті. <span id="gptN" class="hint"></span></p>
-  <div class="bar"><button class="main" id="gptCopy">Скопіювати пісні</button><button id="gptFull">Без проєкту: пісні з інструкцією</button></div>
+  <p><b>1.</b> <span id="gptStep"></span> <span id="gptN" class="hint"></span></p>
+  <div class="bar"><button class="main" id="gptCopy">Скопіювати пісні</button><button class="main" id="gptFull">Скопіювати інструкцію й пісні</button></div>
   <p><b>2.</b> Встав сюди всю відповідь ChatGPT.</p>
   <textarea id="gptIn" aria-label="Відповідь ChatGPT"></textarea><p id="gptMsg" class="hint" aria-live="polite"></p>
-  <div class="bar"><button class="main" id="gptGo">Вставити в картки</button><button data-close>Закрити</button></div></dialog>
+  <div class="bar"><button class="main" id="gptGo">Вставити в картки</button><button data-close>Закрити</button></div>
+  <p class="hint"><span id="gptWay"></span> <button class="link" id="gptChange">Змінити</button></p></div></dialog>
 <div id="toast" hidden role="alert"></div>
 <div id="plw" style="position:fixed;left:-500px;top:0;width:200px;height:200px" aria-hidden="true"></div>
 
@@ -438,8 +446,16 @@ $('addGo').onclick = async () => {
 
 /* ---------- plain ChatGPT ---------- */
 const BATCH = 6, work = () => cards.filter(c => ['notes', 'fresh'].includes(state(c))).slice(0, BATCH);
-$('bGpt').onclick = () => { const all = cards.filter(c => ['notes', 'fresh'].includes(state(c))).length; $('gptN').textContent = all ? `За один раз: ${Math.min(BATCH, all)} з ${all} пісень.` : 'Зараз немає нових пісень чи нотаток.'; $('gptCopy').disabled = !all; $('gptFull').disabled = !all; $('gptMsg').textContent = ''; const seen = ls.get('gptRules', null); $('gptOnce').open = !seen; $('gptNew').hidden = true; $('dGpt').showModal();
-  if (seen) rulesText().then(t => { if (t !== seen) { $('gptNew').hidden = false; $('gptOnce').open = true; } }).catch(() => {}); };
+$('bGpt').onclick = () => { const all = cards.filter(c => ['notes', 'fresh'].includes(state(c))).length; $('gptN').textContent = all ? `За один раз: ${Math.min(BATCH, all)} з ${all} пісень.` : 'Зараз немає нових пісень чи нотаток.'; $('gptCopy').disabled = !all; $('gptFull').disabled = !all; $('gptMsg').textContent = ''; gptView(ls.get('gptWay', null)); $('dGpt').showModal(); };
+// the person picks once how they use ChatGPT: a project (instruction once, then songs only) or separate chats (everything each time)
+function gptView(way) {
+  const seen = ls.get('gptRules', null), pr = way === 'project';
+  $('gptAsk').hidden = !!way; $('gptMain').hidden = !way; $('gptOnce').hidden = $('gptCopy').hidden = !pr; $('gptFull').hidden = pr; $('gptNew').hidden = true; $('gptOnce').open = !seen;
+  $('gptStep').textContent = pr ? 'Скопіюй пісні й встав їх у новий чат у проєкті.' : 'Скопіюй усе разом і встав у новий чат.'; $('gptWay').textContent = pr ? 'Зараз: через проєкт.' : 'Зараз: окремі чати.';
+  if (pr && seen) rulesText().then(t => { if (t !== seen) { $('gptNew').hidden = false; $('gptOnce').open = true; } }).catch(() => {});
+}
+$('gptAsk').addEventListener('click', e => { const w = e.target.closest('[data-way]')?.dataset.way; if (w) { ls.set('gptWay', w); gptView(w); } });
+$('gptChange').onclick = () => gptView(null);
 const rulesText = async () => { const r = await fetch('../chatgpt.md', { cache: 'no-cache' }); if (!r.ok) throw 0; return (await r.text()).trim(); };
 async function task() {
   const out = [];
@@ -458,7 +474,7 @@ async function copyBtn(id, make, done) {
 }
 $('gptRules').onclick = () => copyBtn('gptRules', rulesText, 'Інструкцію скопійовано. Встав її в інструкції проєкту.');
 $('gptCopy').onclick = () => copyBtn('gptCopy', task, 'Пісні скопійовано. Встав їх у чат у проєкті.');
-$('gptFull').onclick = () => copyBtn('gptFull', async () => await rulesText() + '\n\n# Пісні\n\n' + await task(), 'Скопійовано. Встав у ChatGPT.');
+$('gptFull').onclick = () => copyBtn('gptFull', async () => await rulesText() + '\n\n# Пісні\n\n' + await task(), 'Скопійовано. Встав у новий чат.');
 async function take(text) {
   const m = text.match(/\[\s*\{[\s\S]*\}\s*\]/); if (!m) throw 0;
   const list = JSON.parse(m[0]), res = { ok: 0, bad: [] }, good = new Set();
