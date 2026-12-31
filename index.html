@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1d1a24">
-<title>Пісні для Ксю</title>
+<title>Ксюшин музичний квіз</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -24,7 +24,8 @@
     padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); user-select: none; -webkit-user-select: none;
   }
   header { width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: space-between; padding: 14px 2px 6px; }
-  .logo { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+  .logo { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: -.03em; }
+  body.setup-on header { justify-content: center; padding: 10px 2px 2px; }
   .logo span { color: var(--accent); }
   .score { display: flex; gap: 6px; font-weight: 800; font-size: 13px; }
   .pill { padding: 5px 10px; border-radius: 99px; background: var(--bg2); display: flex; align-items: center; gap: 5px; transition: transform .25s; }
@@ -138,41 +139,41 @@
   @keyframes fall { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
 
   /* new game */
-  .setup { display: none; flex: 1; align-self: stretch; margin: 0 -16px; min-height: 0; overflow-y: auto; padding: 8px 18px 20px; -webkit-overflow-scrolling: touch; }
+  .setup { display: none; flex: 1; align-self: stretch; margin: 0 -16px; min-height: 0; overflow-y: auto; padding: 2px 18px 14px; -webkit-overflow-scrolling: touch; }
   .cols { max-width: 420px; margin: 0 auto; }
   body.setup-on .setup { display: block; } body.setup-on .stage, body.setup-on .controls, body.setup-on .score { display: none; }
-  .setup h1 { font: 800 28px/1.1 Unbounded, sans-serif; margin: 10px 0 20px; letter-spacing: -.02em; }
-  .setup section { margin-bottom: 24px; }
-  .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .sh h2 { font: 800 16px Manrope, sans-serif; margin: 0; }
-  .sh button { border: 0; background: none; color: var(--accent); font: 700 14px Manrope, sans-serif; padding: 10px 0 10px 16px; cursor: pointer; }
-  .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .blk { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 14px; background: var(--bg2); cursor: pointer; font-weight: 800; font-size: 15px; }
+  .setup h1 { font: 800 18px/1.1 Unbounded, sans-serif; margin: 6px 0 8px; letter-spacing: -.02em; text-align: center; }
+  .setup section { margin-bottom: 12px; }
+  .sh { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .sh h2 { font: 800 14px Manrope, sans-serif; margin: 0; }
+  .sh button { border: 0; background: none; color: var(--accent); font: 700 13px Manrope, sans-serif; padding: 8px 0 8px 16px; cursor: pointer; }
+  .blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .blk { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 8px; border-radius: 11px; background: var(--bg2); cursor: pointer; font-weight: 800; font-size: 13px; white-space: nowrap; }
   .blk input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
-  .blk .box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #6d6479; display: grid; place-items: center; }
+  .blk .box { flex: none; width: 18px; height: 18px; border-radius: 6px; border: 2px solid #6d6479; display: grid; place-items: center; }
   .blk input:checked ~ .box { background: var(--c); border-color: var(--c); }
-  .blk input:checked ~ .box::after { content: ""; width: 11px; height: 6px; border: solid #fff; border-width: 0 0 3px 3px; transform: translateY(-1px) rotate(-45deg); }
+  .blk input:checked ~ .box::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
   .blk input:focus-visible ~ .box, .setup button:focus-visible, .cnt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .blk small { margin-left: auto; color: #b3a9c0; font-weight: 700; font-size: 13px; }
-  .counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .counts button, .cnt { min-width: 0; height: 48px; border: 2px solid transparent; border-radius: 14px; background: var(--bg2); color: inherit; font: 800 15px Manrope, sans-serif; text-align: center; cursor: pointer; }
+  .blk small { margin-left: auto; color: #b3a9c0; font-weight: 700; font-size: 12px; }
+  @media (max-width: 420px) { .blk small { display: none; } }
+  .counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .counts button, .cnt { min-width: 0; height: 42px; border: 2px solid transparent; border-radius: 12px; background: var(--bg2); color: inherit; font: 800 15px Manrope, sans-serif; text-align: center; cursor: pointer; }
   .counts button.on { border-color: var(--accent); color: var(--accent); }
-  .own { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-weight: 700; color: #cfc6da; }
-  .cnt { width: 96px; font-size: 16px; user-select: text; -webkit-user-select: text; }
-  .big-btn { width: 100%; border: 0; border-radius: 16px; min-height: 56px; padding: 12px; font: 800 17px Manrope, sans-serif; background: var(--accent); color: var(--ink); cursor: pointer; }
+  .cnt { width: 100%; padding: 0; font-size: 16px; user-select: text; -webkit-user-select: text; appearance: textfield; -moz-appearance: textfield; }
+  .cnt::-webkit-inner-spin-button { display: none; } .cnt::placeholder { color: #a79db5; font-size: 13px; }
+  .cnt.on { border-color: var(--accent); color: var(--accent); }
+  .big-btn { width: 100%; border: 0; border-radius: 16px; min-height: 52px; padding: 10px; font: 800 16px Manrope, sans-serif; background: var(--accent); color: var(--ink); cursor: pointer; }
   .big-btn:disabled { opacity: .4; cursor: default; }
-  .big-btn.alt { background: var(--bg2); color: #f4eef9; margin-bottom: 20px; }
+  .big-btn.alt { background: var(--bg2); color: #f4eef9; margin-bottom: 8px; }
   .counts.six { grid-template-columns: repeat(6, 1fr); }
-  .names { display: grid; gap: 8px; margin-top: 10px; }
-  .names label { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 12px; border-radius: 14px; background: var(--bg2); }
-  .names label:focus-within { outline: 3px solid var(--accent); }
-  .names input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: inherit; font: 700 16px Manrope, sans-serif; user-select: text; -webkit-user-select: text; }
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .names button { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 8px; border: 0; border-radius: 11px; background: var(--bg2); color: inherit; font: 700 12.5px Manrope, sans-serif; text-align: left; cursor: pointer; }
+  .names button span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [hidden] { display: none !important; }
   @media (min-width: 900px) {
     body.setup-on header, .cols { max-width: 900px; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; align-items: start; }
     .cols h1, .cols #resume { grid-column: 1 / -1; }
-    .sh { min-height: 40px; }
   }
 
   /* teams */
@@ -188,13 +189,15 @@
   .tms { display: flex; gap: 6px; }
   .tms div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 6px; border-radius: 99px; background: var(--bg2); font-weight: 800; font-size: 14px; border: 2px solid transparent; }
   .tms div.on { border-color: var(--t); }
-  .dot { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--t); color: var(--ink); font: 800 12px Manrope, sans-serif; }
+  .dot { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--t); color: var(--ink); font: 800 14px/1 Manrope, system-ui, sans-serif; }
   .who { display: flex; gap: 7px; margin-top: 10px; }
   .who button { flex: none; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 99px; border: 2px solid transparent; background: rgba(0,0,0,.25); color: #fff; font: 800 13px Manrope, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
   .who button span:last-child { display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who button.on { flex: 0 1 auto; min-width: 0; border-color: #fff; padding-right: 12px; }
   .who button.on span:last-child { display: block; }
-  .pt.on .chk.team { background: var(--t); color: var(--ink); font: 800 12px Manrope, sans-serif; }
+  .who.tight { justify-content: space-between; gap: 4px; } .who.tight button.on { flex: none; padding: 0 6px; background: rgba(0,0,0,.45); } .who.tight button span:last-child { display: none; }
+  .gain { white-space: nowrap; }
+  .pt.on .chk.team { background: var(--t); color: var(--ink); font: 800 13px/1 Manrope, system-ui, sans-serif; }
   .pt.on .chk.team::after { content: none; }
   .places { display: grid; gap: 8px; width: min(84vw, 340px); margin: 18px 0 22px; padding: 0; list-style: none; }
   .places li { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: var(--bg2); font-weight: 800; font-size: 16px; text-align: left; }
@@ -203,6 +206,7 @@
   .end.tm-end h2 { font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; max-width: min(84vw, 340px); margin: 0 auto; }
   .end #tie { display: block; margin: 0 auto 10px; } .end #tie:not([hidden]) + #again { background: var(--bg2); color: #f4eef9; }
   .logo, .pill { white-space: nowrap; }
+  body:not(.setup-on) .logo span { display: block; } body:not(.setup-on) .logo { line-height: 1.25; }
   .menu { display: grid; place-items: center; width: 44px; height: 36px; border: 0; background: var(--bg2); color: #cfc6da; border-radius: 99px; padding: 0; cursor: pointer; }
 
   /* hidden player; shown blurred only if the phone wants one real tap to allow sound */
@@ -216,7 +220,7 @@
 </head>
 <body class="setup-on">
 <header>
-  <div class="logo">Пісні <span>для Ксю</span></div>
+  <div class="logo">Ксюшин <span>музичний квіз</span></div>
   <div class="score">
     <div class="pill y" id="sp" title="бали">★ <b>0</b></div>
     <div class="pill l" id="sl" title="залишилось">0</div>
@@ -230,9 +234,8 @@
   <div><section><div class="sh"><h2>Українські</h2><button data-all="ua"></button></div><div class="blocks" id="bUa"></div></section>
   <section><div class="sh"><h2>Іноземні</h2><button data-all="en"></button></div><div class="blocks" id="bEn"></div></section></div>
   <div><section><div class="sh"><h2>Скільки пісень</h2></div>
-    <div class="counts" id="counts"></div>
-    <label class="own">Або своє число<input class="cnt" id="cnt" type="number" inputmode="numeric" min="1"></label></section>
-  <section><div class="sh"><h2>Скільки команд</h2></div>
+    <div class="counts" id="counts"></div></section>
+  <section><div class="sh"><h2>Скільки команд</h2><button id="reroll">🎲 Інші назви</button></div>
     <div class="counts six" id="tcount"></div>
     <div class="names" id="names"></div></section>
   <button class="big-btn" id="go"></button></div></div>
@@ -283,8 +286,7 @@ const TC = ['#ff7b6b', '#5aa9ff', '#4fd08c', '#ffc04d', '#c08bff', '#4fd6dc'];
 let teams = [], base = 0, tie = [];
 const turnOf = p => teams.length && p < base ? p % teams.length : -1;
 const mayAnswer = p => p >= base ? tie : teams.map((_, i) => i);
-// one sign per team: first letter, or its number when letters repeat
-function sign(i) { const f = teams.map(t => [...t.name][0].toUpperCase()); return new Set(f).size === f.length ? f[i] : String(i + 1); }
+const sign = i => teams[i].emoji || String(i + 1);
 const dot = i => `<span class="dot" style="--t:${TC[i]}">${esc(sign(i))}</span>`;
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -294,6 +296,8 @@ function cardEl(c, n) {
   el.className = 'card'; el.style.setProperty('--c', blockOf(c).c); el.dataset.id = c.id;
   const mark = teams.length ? t.who : t.mark, can = teams.length ? mayAnswer(n - 1) : [], pick = can.length > 1;
   let who = turnOf(n - 1);
+  // up to 3 teams: the chosen button opens up with the full name; more do not fit, so the name goes on the line above
+  const above = can.length > 3, label = () => above && who >= 0 ? teams[who].name : mark;
   const R = 46, L = 2 * Math.PI * R;
   el.innerHTML = `
     <div class="inner">
@@ -311,8 +315,8 @@ function cardEl(c, n) {
         <div class="foot">${t.tap}</div>
       </div>
       <div class="face back">
-        <div class="top"><span class="num">№ ${String(n).padStart(2, '0')}</span><span class="gain">${mark}</span><span>${t.lang}</span></div>
-        ${pick ? `<div class="who">${can.map(i => `<button data-t="${i}" class="${i === who ? 'on' : ''}" aria-label="${esc(teams[i].name)}">${dot(i)}<span>${esc(teams[i].name)}</span></button>`).join('')}</div>` : ''}
+        <div class="top"><span class="num">№ ${String(n).padStart(2, '0')}</span><span class="gain${above && who >= 0 ? ' has' : ''}">${esc(label())}</span><span>${t.lang}</span></div>
+        ${pick ? `<div class="who${above ? ' tight' : ''}">${can.map(i => `<button data-t="${i}" class="${i === who ? 'on' : ''}" aria-label="${esc(teams[i].name)}">${dot(i)}<span>${esc(teams[i].name)}</span></button>`).join('')}</div>` : ''}
         <div class="ans">
           <div class="pt"><div class="k">${t.kArtist}</div><div class="artist">${esc(c.artist)}</div><span class="chk"></span></div>
           <div class="pt"><div class="k">${t.kTitle}</div><div class="title">${esc(c.title)}</div><span class="chk"></span></div>
@@ -335,11 +339,12 @@ function cardEl(c, n) {
       chk.classList.toggle('team', !same); chk.style.setProperty('--t', TC[who]); chk.textContent = same ? '' : sign(who);
     } else r.classList.toggle('on');
     const n = el.querySelectorAll('.pt.on').length, g = el.querySelector('.gain');
-    g.textContent = n ? `+${n} ${pts(n, c.ua)}` : mark; g.classList.toggle('has', n > 0);
-    paintMain(); navigator.vibrate?.(8);
+    if (!above) { g.textContent = n ? `+${n} ${pts(n, c.ua)}` : mark; g.classList.toggle('has', n > 0); }
+    paintMain(); sfx(r.classList.contains('on') ? 'tick' : 'untick'); navigator.vibrate?.(8);
   }));
   el.querySelectorAll('.who button').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation(); who = +b.dataset.t; el.querySelectorAll('.who button').forEach(x => x.classList.toggle('on', x === b));
+    if (above) { const g = el.querySelector('.gain'); g.textContent = label(); g.classList.add('has'); }
   }));
   bindSwipe(el);
   return el;
@@ -385,10 +390,19 @@ function fill() {
 
 /* ---------- new game ---------- */
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('mq.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('mq.' + k, JSON.stringify(v)); } catch {} } };
-const COUNTS = [10, 20, 40, 60];
-let want = store.get('count', 20), picked = new Set();   // want: a number or 'all'
-const cfg = Object.assign({ n: 1, names: [] }, store.get('teams', {}));
-const nameOf = i => (cfg.names[i] || '').trim() || `Команда ${i + 1}`;
+const COUNTS = [10, 20, 50];
+let want = store.get('count', 20), picked = new Set(BLOCKS.map(b => b.k));   // want: a number or 'all'
+const cfg = { n: store.get('teams', {}).n || 1, teams: [] };
+// funny team names: any adjective goes with any noun, because both are plural
+const ADJ = 'Веселі,Щасливі,Сонні,Танцюючі,Космічні,Шалені,Голосні,Сміливі,Загадкові,Рок-н-рольні,Нахабні,Романтичні,Гламурні,Підступні,Ліниві,Голодні,Модні,Хитрі,Бадьорі,Солодкі,Джазові,Мрійливі,Грайливі,Легендарні,Неспинні,Вусаті,Пухнасті,Зухвалі,Розумні,Дикі'.split(',');
+const NOUN = '🍌 банани,🍅 помідори,🍆 баклажани,🥒 огірки,🥕 морквинки,🥑 авокадо,🥦 броколі,🌽 качани,🧅 цибулини,🧄 часнички,🥔 картоплини,🍄 гриби,🍉 кавуни,🍋 лимони,🍍 ананаси,🍑 персики,🍓 полунички,🍒 вишеньки,🥝 ківі,🍐 груші,🍇 виноградинки,🐱 котики,🐶 песики,🐸 жабки,🐼 панди,🐨 коали,🦊 лисички,🐧 пінгвіни,🦄 єдинороги,🐙 восьминоги,🐹 хом’яки,🐰 зайці,🦉 сови,🦆 качки,🐢 черепахи,🐝 бджілки,🐷 поросята,🦔 їжаки,🦒 жирафи,🐿️ білки,🐐 кози,🦀 краби,🐳 кити,🦥 лінивці'.split(',').map(x => [x.slice(0, x.indexOf(' ')), x.slice(x.indexOf(' ') + 1)]);
+function newTeam(others) {
+  const free = (list, used) => { const a = list.filter(x => !used.has(x)); return a[Math.random() * a.length | 0]; };
+  const adj = free(ADJ, new Set(others.map(t => t.adj))), noun = free(NOUN, new Set(others.map(t => t.noun)));
+  return { adj, noun, emoji: noun[0], name: adj + ' ' + noun[1] };
+}
+function rollTeams() { cfg.teams = []; while (cfg.teams.length < 6) cfg.teams.push(newTeam(cfg.teams)); }
+rollTeams();
 // equal number of turns for every team: round up, or down when there are not enough songs
 function planned() {
   const have = pool().length, n = want === 'all' ? have : Math.min(want, have), k = cfg.n;
@@ -403,7 +417,7 @@ function openSetup() {
   document.body.classList.add('setup-on');
   for (const [box, ua] of [['bUa', true], ['bEn', false]])
     $(box).innerHTML = BLOCKS.filter(b => b.ua === ua).map(b => `<label class="blk" style="--c:${b.c}"><input type="checkbox" value="${b.k}"><span class="box"></span>${b.name}<small>${all.filter(c => blockOf(c) === b).length}</small></label>`).join('');
-  $('counts').innerHTML = [...COUNTS, 'all'].map(n => `<button data-n="${n}">${n === 'all' ? 'Всі' : n}</button>`).join('');
+  $('counts').innerHTML = [...COUNTS, 'all'].map(n => `<button data-n="${n}">${n === 'all' ? 'Всі' : n}</button>`).join('') + '<input class="cnt" id="cnt" type="number" inputmode="numeric" min="1" placeholder="своє" aria-label="Своя кількість пісень">';
   $('cnt').value = want === 'all' || COUNTS.includes(want) ? '' : want;
   $('tcount').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button data-k="${n}">${n}</button>`).join('');
   paintNames();
@@ -412,42 +426,65 @@ function openSetup() {
   paintSetup(); $('setup').scrollTop = 0;
 }
 function paintNames() {
-  $('names').innerHTML = Array.from({ length: cfg.n }, (_, i) => `<label><span class="dot" style="--t:${TC[i]}">${i + 1}</span><input data-i="${i}" maxlength="16" autocomplete="off" placeholder="Команда ${i + 1}" aria-label="Назва команди ${i + 1}" value="${esc(cfg.names[i] || '')}"></label>`).join('');
+  $('names').innerHTML = cfg.teams.slice(0, cfg.n).map((t, i) => `<button data-i="${i}" aria-label="${t.name}, інша назва"><span class="dot" style="--t:${TC[i]}">${t.emoji}</span><span>${t.name}</span></button>`).join('');
 }
 function paintSetup() {
   document.querySelectorAll('.blocks input').forEach(i => i.checked = picked.has(i.value));
   document.querySelectorAll('[data-all]').forEach(b => { const ks = BLOCKS.filter(x => x.ua === (b.dataset.all === 'ua')).map(x => x.k); b.textContent = ks.every(k => picked.has(k)) ? 'Зняти всі' : 'Вибрати всі'; });
   document.querySelectorAll('#counts button').forEach(b => b.classList.toggle('on', b.dataset.n === String(want)));
+  $('cnt').classList.toggle('on', want !== 'all' && !COUNTS.includes(want));
   document.querySelectorAll('#tcount button').forEach(b => b.classList.toggle('on', +b.dataset.k === cfg.n));
-  $('names').hidden = cfg.n < 2;
+  $('names').hidden = $('reroll').hidden = cfg.n < 2;
   const n = planned();
   $('go').disabled = !n;
   $('go').textContent = n ? `Почати · ${songs(n)}${cfg.n > 1 ? `, по ${n / cfg.n} на команду` : ''}` : pool().length ? 'Замало пісень для стількох команд' : 'Вибери, що граємо';
 }
 function save() { store.set('game', { ids: deck.map(c => c.id), pos, score, teams, base, tie }); }
 function newGame() {
-  store.set('count', want); store.set('teams', cfg);
+  store.set('count', want); store.set('teams', { n: cfg.n });
   // songs not played yet come first, so a second evening does not repeat the first one
   const p = pool(), n = planned(), old = new Set(store.get('played', []));
   const fresh = shuffle(p.filter(c => !old.has(c.id))), seen = shuffle(p.filter(c => old.has(c.id)));
   if (fresh.length < n) store.set('played', [...old].filter(id => !p.some(c => c.id === id)));
   deck = shuffle([...fresh, ...seen].slice(0, n)); pos = 0; score = 0;
-  teams = cfg.n > 1 ? Array.from({ length: cfg.n }, (_, i) => ({ name: nameOf(i), score: 0 })) : []; base = deck.length; tie = [];
+  teams = cfg.n > 1 ? cfg.teams.slice(0, cfg.n).map(t => ({ name: t.name, emoji: t.emoji, score: 0 })) : []; base = deck.length; tie = [];
   save(); showGame();
 }
 function showGame() { document.body.classList.remove('setup-on'); $('deck').innerHTML = ''; $('end').classList.remove('on'); fill(); }
 $('setup').addEventListener('change', e => {
   if (e.target.type === 'checkbox') { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); paintSetup(); }
 });
-$('cnt').addEventListener('input', e => { const n = Math.floor(+e.target.value); want = n > 0 ? n : 20; paintSetup(); });
-$('names').addEventListener('input', e => { cfg.names[+e.target.dataset.i] = e.target.value; });
+$('counts').addEventListener('input', e => { const n = Math.floor(+e.target.value); want = n > 0 ? n : 20; paintSetup(); });
 $('setup').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.n) { want = b.dataset.n === 'all' ? 'all' : +b.dataset.n; $('cnt').value = ''; paintSetup(); }
+  if (b.id === 'reroll') { rollTeams(); paintNames(); }
+  if (b.dataset.i) { cfg.teams[+b.dataset.i] = newTeam(cfg.teams); paintNames(); }
   if (b.dataset.k) { cfg.n = +b.dataset.k; paintNames(); paintSetup(); }
   if (b.dataset.all) { const ks = BLOCKS.filter(x => x.ua === (b.dataset.all === 'ua')).map(x => x.k), off = ks.every(k => picked.has(k)); ks.forEach(k => off ? picked.delete(k) : picked.add(k)); paintSetup(); }
 });
 $('go').onclick = newGame; $('resume').onclick = showGame; $('bMenu').onclick = openSetup;
+
+/* ---------- sound effects, made on the spot: no files to load ---------- */
+let ac;
+const SFX = {   // [start, length, from Hz, to Hz, wave, volume]
+  reveal: [[0, .16, 392, 392, 'triangle', .22], [.08, .16, 523, 523, 'triangle', .22], [.16, .16, 659, 659, 'triangle', .22], [.24, .45, 784, 784, 'triangle', .26]],
+  tick: [[0, .1, 880, 880, 'sine', .28], [.07, .28, 1319, 1319, 'sine', .28]],
+  untick: [[0, .16, 440, 260, 'sine', .22]],
+  next: [[0, .2, 260, 900, 'sine', .2]],
+};
+function sfx(name, ctx) {
+  try {
+    if (!ctx) { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); ctx = ac; }
+    const t0 = ctx.currentTime + .01;
+    for (const [at, len, f1, f2, type, vol] of SFX[name]) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + at;
+      o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len + .02);
+    }
+  } catch {}
+}
 
 /* ---------- swipe ---------- */
 let lastTap = 0;
@@ -478,13 +515,13 @@ function bindSwipe(el) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
 
-function flip() { const el = topCard(); if (el && !el._gone) { el.classList.toggle('flipped'); paintMain(); } }
+function flip() { const el = topCard(); if (el && !el._gone) { if (el.classList.toggle('flipped')) sfx('reveal'); paintMain(); } }
 function main() { topCard()?.classList.contains('flipped') ? next() : flip(); }
 
 // next card: whatever is ticked on the back is counted, nothing ticked = no points
 function next(dir = 1) {
   const el = topCard(); if (!el || el._gone) return; el._gone = true;
-  stop();
+  stop(); sfx('next');
   const c = deck[pos], marks = [...el.querySelectorAll('.pt.on')], got = marks.length;
   if (teams.length) marks.forEach(r => teams[+r.dataset.t].score++); else score += got;
   el.style.transform = `translate(${dir * 140}vw, -4vh) rotate(${dir * 28}deg)`; el.style.opacity = 0;
@@ -631,7 +668,7 @@ requestAnimationFrame(frame);
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); }
 
 $('bMain').onclick = main;
-$('again').onclick = openSetup; $('tie').onclick = playTie;
+$('again').onclick = () => { rollTeams(); openSetup(); }; $('tie').onclick = playTie;
 document.addEventListener('keydown', e => { if (document.body.classList.contains('setup-on')) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) main(); } if (e.key === 'ArrowLeft') flip(); });
 
 fetch('cards.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
