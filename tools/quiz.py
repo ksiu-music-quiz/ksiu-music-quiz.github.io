@@ -10,7 +10,7 @@
   python3 tools/quiz.py times                 set the clip times of questions that have none (GitHub runs this after every save)
   python3 tools/quiz.py publish               check, then send the changes to GitHub (needs key.txt)
 """
-import base64, difflib, itertools, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, collections, difflib, itertools, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = "ksiu-music-quiz/ksiu-music-quiz.github.io"
@@ -332,7 +332,8 @@ def info(ids):
         for t in c.get("tried", []): print("   already rejected:", t)
         print("   year candidates (iTunes; albums and re-releases can be later than the song):", "; ".join(" ".join(x) for x in y) or "none, look it up")
         print("   timing:", l["src"])
-        print("\n".join(f"   {t:.1f}  {s}" for t, s in l["lines"] if s) or l["plain"] or "   no lyrics found")
+        n = collections.Counter(norm(s) for _, s in l["lines"]); more = lambda s: f"  ×{n[norm(s)]}" if n[norm(s)] > 1 else ""   # sung more than once = the chorus
+        print("\n".join(f"   {t:.1f}  {s}{more(s)}" for t, s in l["lines"] if s) or l["plain"] or "   no lyrics found")
 def set_(path):
     cards = load(CARDS); by = {c["id"]: c for c in cards}
     for r in load(path):
