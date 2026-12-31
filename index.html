@@ -72,7 +72,6 @@
   .ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
   .ring .bg { stroke: color-mix(in srgb, var(--c) 18%, transparent); }
   .ring .fg { stroke: var(--c); }
-  .hint-play { position: absolute; bottom: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
   ol.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; counter-reset: q; position: relative; }
   ol.qs li { counter-increment: q; display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 8px; font-weight: 700; font-size: 14px; line-height: 1.25; }
   ol.qs li::before { content: counter(q); width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c);
@@ -80,7 +79,7 @@
   ol.qs .opts { font-weight: 600; font-size: 12px; color: var(--muted); white-space: normal; }
   ol.qs li.big { font-size: 15.5px; font-weight: 800; margin-top: 4px; padding-top: 10px; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
   ol.qs li.big::before { background: var(--c); color: var(--paper); }
-  .foot { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 10px; letter-spacing: .04em; position: relative; }
+  .foot { text-align: center; font-size: 9px; font-weight: 700; color: var(--muted); margin-top: 10px; letter-spacing: .04em; position: relative; }
 
   /* back: answers */
   .back { transform: rotateY(180deg); background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 60%, #120f16)); color: #fff;
@@ -266,9 +265,9 @@ const BLOCKS = [
 ];
 const blockOf = c => BLOCKS.find(b => b.ua === c.ua && c.year <= b.to);
 const T = {
-  ua: { artist: 'Хто виконавець?', title: 'Як називається пісня?', block: 'Яка епоха?', opts: '60–80-ті / 90-ті / 2000-ні / 2010-ті / 2020-ті', tap: 'двічі торкнись картки, щоб перевернути', play: 'слухати відрізок',
+  ua: { artist: 'Хто виконавець?', title: 'Як називається пісня?', block: 'Яка епоха?', opts: '60–80-ті / 90-ті / 2000-ні / 2010-ті / 2020-ті', tap: 'double-tap, щоб перевернути', play: 'слухати відрізок',
         kArtist: 'Виконавець', kTitle: 'Пісня', kBlock: 'Епоха', mark: 'відміть, що вгадали', who: 'обери, хто вгадав', full: 'Вся пісня', pause: 'Пауза', lang: 'UA' },
-  en: { artist: 'Who is the artist?', title: "What's the song title?", block: 'Which era?', opts: '60–70s / 80s / 90s / 2000s / 2010s / 2020s', tap: 'double-tap the card to flip', play: 'play the clip',
+  en: { artist: 'Who is the artist?', title: "What's the song title?", block: 'Which era?', opts: '60–70s / 80s / 90s / 2000s / 2010s / 2020s', tap: 'double-tap to flip', play: 'play the clip',
         kArtist: 'Artist', kTitle: 'Song', kBlock: 'Era', mark: 'tap what you got right', who: 'pick who got it', full: 'Full song', pause: 'Pause', lang: 'EN' },
 };
 const $ = id => document.getElementById(id);
@@ -309,7 +308,6 @@ function cardEl(c, n) {
             <svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${R}"/><circle class="fg" cx="50" cy="50" r="${R}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/></svg>
             <span class="label">${PLAY}</span>
           </button>
-          <span class="hint-play">${t.play}</span>
         </div>
         <ol class="qs"><li>${t.artist}</li><li>${t.title}</li><li><span>${t.block} <span class="opts">(${t.opts})</span></span></li><li class="big">${esc(c.q)}</li></ol>
         <div class="foot">${t.tap}</div>
