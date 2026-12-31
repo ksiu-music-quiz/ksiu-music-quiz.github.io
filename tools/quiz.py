@@ -4,6 +4,7 @@
   python3 tools/quiz.py pull                  download the newest cards.json (keeps your unpublished changes)
   python3 tools/quiz.py todo                  new songs without a question + cards with a note
   python3 tools/quiz.py add LINK [LINK...]    add songs: YouTube / YouTube Music video or playlist links
+  python3 tools/quiz.py add LINK --block NAME the same, and put all these songs (also those already in the game) into an own block
   python3 tools/quiz.py info ID [ID...]       timed lyrics, year candidates, earlier questions
   python3 tools/quiz.py set FILE.json         write questions: [{"id","q","a","line","start","end","artist","title","year","ua"}]
   python3 tools/quiz.py check                 check every card that is not approved yet
@@ -303,7 +304,17 @@ def times():
 
 # ---------- commands ----------
 def is_new(c): return not c.get("q") and not c.get("off")
+JUNK = re.compile(r"[(\[][^)\]]*(official|video|audio|lyric|visuali|remaster|кліп|відео|аудіо|прем.?єра|текст|live|hd|4k)[^)\]]*[)\]]", re.I)
+def split_title(title, author):
+    t = JUNK.sub("", title).strip(); m = re.match(r"(.+?)\s+[-–—]\s+(.+)$", t)
+    return (m[1].strip(), m[2].strip()) if m else (re.sub(r"\s*- Topic$", "", author), t or title)
+def twin(cards, artist, title):
+    """the same song that is already here under another video"""
+    me = [norm(x) for x in people({"artist": artist})]
+    return next((c for c in cards if norm(c.get("title")) == norm(title) and any(x and y and (x in y or y in x) for x in me for y in map(norm, people({"artist": c.get("artist") or ""})))), None)
 def add(links):
+    block = None
+    if "--block" in links: i = links.index("--block"); block = " ".join(links[i + 1:i + 2]).strip()[:20]; links = links[:i] + links[i + 2:]
     cards = load(CARDS); have = {c["v"] for c in cards}; ids = []
     for u in links:
         m = re.search(r"[?&]list=([\w-]+)", u); v = video_id(u)
@@ -314,10 +325,18 @@ def add(links):
         else: print("not a YouTube link:", u)
     ids = [i for i in dict.fromkeys(ids)]; new = [i for i in ids if i not in have]
     with ThreadPoolExecutor(6) as p: meta = list(p.map(oembed, new))
+    here = [c["id"] for c in cards if c["v"] in ids]
     for v, (t, a) in zip(new, meta):
         if not t: print("video is not available:", v); continue
+        a, t = split_title(t, a); old = twin(cards, a, t)
+        if old: here.append(old["id"]); print("already here under another video:", old["id"], old["artist"], "—", old["title"]); continue
         cards.append({"id": "y" + v, "ua": bool(re.search("[іїєґ]", (t + a).lower())), "artist": a, "title": t, "v": v}); print("added", "y" + v, a, "—", t)
-    print(f"{len(ids) - len(new)} were already in the game"); write(CARDS, dump(cards))
+    print(f"{len(here)} were already in the game")
+    if block:
+        mine = [c for c in cards if (c["v"] in ids or c["id"] in here) and block not in c.get("b", [])]
+        for c in mine: c["b"] = c.get("b", []) + [block]
+        print(f"{len(mine)} songs put into the block {block}")
+    write(CARDS, dump(cards))
 def todo():
     cards = load(CARDS); new = [c for c in cards if is_new(c)]; notes = [c for c in cards if c.get("note") and not c.get("off") and not is_new(c)]
     print(f"NEW SONGS WITHOUT A QUESTION: {len(new)}")

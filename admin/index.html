@@ -59,10 +59,20 @@
   .res { border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: var(--panel); border-left: 5px solid var(--yes); } .res.had { border-color: var(--accent); } .res.err { border-color: var(--no); }
   .res b { display: block; font-size: 16px; } .res ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; max-height: 26vh; overflow-y: auto; } .res li span { color: var(--muted); }
   .wait { color: var(--accent); font-size: 13px; font-weight: 700; margin-top: 8px; }
+  .era .tag { white-space: nowrap; }
+  .own { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .own button { min-height: 26px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); background: none; border-radius: 7px; } .own button[aria-pressed=true] { background: #3a4d78; border-color: #6f8fd6; }
+  .bv { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; padding: 14px 0; align-items: start; }
+  .bl h3 { font-size: 13px; color: var(--muted); margin: 16px 0 6px; } .bl h3:first-child { margin-top: 0; }
+  .bl > button { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; padding: 6px 12px; margin-bottom: 4px; text-align: left; font-size: 14px; background: none; border: 1px solid var(--line); overflow-wrap: anywhere; } .bl > button.on { background: var(--panel); border-color: var(--accent); } .bl > button.main { background: var(--accent); justify-content: center; }
+  .bl small { color: var(--muted); font-weight: 700; }
+  .bs h2 { font-size: 19px; margin-right: 6px; overflow-wrap: anywhere; } .bs .bar button { min-height: 34px; padding: 5px 11px; font-size: 13px; } #bq { width: 100%; margin: 12px 0 6px; }
+  .song-r { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .song-r > button { min-height: 32px; padding: 4px 10px; font-size: 13px; } .song-r p { margin: 0; } .song-r .t { font-weight: 700; } .song-r .t span { color: var(--muted); font-weight: 500; }
+  .tag { color: var(--muted); font-size: 12px; font-weight: 700; } .tag.o { color: #a9c0f5; }
   #login { max-width: 430px; margin: 12vh auto; padding: 0 16px; } #login input { width: 100%; margin: 14px 0 10px; } #login button { width: 100%; min-height: 50px; }
   #toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: #000e; border-radius: 12px; padding: 10px 16px; z-index: 9; font-weight: 700; max-width: 90vw; }
   @media (max-width: 1050px) { .card { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 680px) { .card { grid-template-columns: minmax(0, 1fr); } .lyr { height: 200px; } #ytw { width: 132px; height: 75px; } #fq { width: 100%; } .tabs { flex-wrap: nowrap; overflow-x: auto; } .tabs { max-width: 100%; } .tabs button { white-space: nowrap; flex: none; } main { padding: 4px 12px 90px; } header { padding: 8px 12px; gap: 8px; } }
+  @media (max-width: 680px) { .bv { grid-template-columns: minmax(0, 1fr); gap: 16px; } .card { grid-template-columns: minmax(0, 1fr); } .lyr { height: 200px; } #ytw { width: 132px; height: 75px; } #fq { width: 100%; } .tabs { flex-wrap: nowrap; overflow-x: auto; } .tabs { max-width: 100%; } .tabs button { white-space: nowrap; flex: none; } main { padding: 4px 12px 90px; } header { padding: 8px 12px; gap: 8px; } }
 </style>
 </head>
 <body>
@@ -86,8 +96,12 @@
 
 <dialog id="dAdd"><h2>Додати пісні</h2>
   <p>Встав посилання на плейліст або на окремі пісні з YouTube чи YouTube Music, кожне з нового рядка. Плейліст має бути відкритий або «за посиланням».</p>
-  <textarea id="links" aria-label="Посилання"></textarea><p id="addMsg" class="bad" aria-live="polite"></p>
+  <textarea id="links" aria-label="Посилання"></textarea><label class="l" style="margin-top:12px">Одразу додати в блок</label><select id="addB" aria-label="Одразу додати в блок"></select><p id="addMsg" class="bad" aria-live="polite"></p>
   <div class="bar"><button class="main" id="addGo">Додати</button><button data-close>Закрити</button></div></dialog>
+
+<dialog id="dBlk"><form id="bf"><h2 id="bT"></h2>
+  <input id="bN" maxlength="20" style="width:100%;margin-top:14px" aria-label="Назва блоку" placeholder="Наприклад, Концерти 2026" autocomplete="off"><p id="bM" class="bad" aria-live="polite"></p>
+  <div class="bar"><button class="main" id="bOk"></button><button type="button" data-close>Скасувати</button></div></form></dialog>
 
 <dialog id="dRes"><h2 id="resT"></h2><div id="resB"></div>
   <div class="bar"><button class="main" data-close>Зрозуміло</button></div></dialog>
@@ -108,6 +122,10 @@ const AUTHOR = { name: 'Ksiu Music Quiz', email: 'quiz@ksiu-music-quiz.invalid' 
 const WHY = ['Занадто легко', 'Занадто складно', 'Не подобається питання', 'Зроби питання по приспіву', 'Використай приспів у відрізку', 'Відрізок закороткий', 'Відповідь чути раніше', 'Неправильна версія пісні'];
 const TABS = { done: 'У грі', off: 'Вимкнені', review: 'На перевірку Ксюшею', notes: 'Потрібне допрацювання', fresh: 'Чекають на питання' };
 const ABOUT = { review: 'Питання готові. Послухай відрізок і виріши: в гру чи на допрацювання.', notes: 'Тут ти позначила, що не так. Codex або ChatGPT переробить питання, і картка повернеться на перевірку.', fresh: 'Додані пісні, для яких Codex або ChatGPT ще не зробив питання.' };
+// the same blocks as in the game (index.html): they come from language + year by themselves
+const AUTO = [['u6080', true, 1989, '60–80-ті'], ['u90', true, 1999, '90-ті'], ['u2000', true, 2009, '2000-ні'], ['u2010', true, 2019, '2010-ті'], ['u2020', true, 9999, '2020-ті'],
+  ['f6070', false, 1979, '60–70-ті'], ['f80', false, 1989, '80-ті'], ['f90', false, 1999, '90-ті'], ['f2000', false, 2009, '2000-ні'], ['f2010', false, 2019, '2010-ті'], ['f2020', false, 9999, '2020-ті']].map(([k, ua, to, name]) => ({ k, ua, to, name }));
+const autoOf = c => c.year ? AUTO.find(b => b.ua === !!c.ua && c.year <= b.to) : null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -177,18 +195,20 @@ const state = c => c.off ? 'off' : !c.q ? 'fresh' : c.note ? 'notes' : c.ok ? 'd
 function counts() {
   const n = {}; cards.forEach(c => { const s = state(c); n[s] = (n[s] || 0) + 1; });
   $('tabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t} <small>${n[k] || 0}</small></button>`).join('');
+  $('tabs').innerHTML += `<button data-tab="blocks" class="${tab === 'blocks' ? 'on' : ''}">Блоки пісень <small>${AUTO.length + own().length}</small></button>`; $('fq').hidden = tab === 'blocks';
   const p = Object.keys(pend).length; $('save').hidden = !p; if (!busy) $('save').textContent = `Зберегти зміни (${p})`;
 }
 const EMPTY = { review: 'Усе перевірено.', notes: 'Допрацьовувати нічого.', fresh: 'Нових пісень немає. Додай їх кнопкою вгорі.', done: 'Тут порожньо.', off: 'Тут порожньо.' };
 let view = [];
 function render(keep) {
-  const q = norm($('fq').value); if (!keep) shown = 30;
+  if (!keep) shown = 30; if (tab === 'blocks') return blocks();
+  const q = norm($('fq').value);
   view = cards.filter(c => q ? norm(c.artist + c.title).includes(q) : state(c) === tab);
   $('rows').innerHTML = (!q && view.length && ABOUT[tab] ? `<p class="hint">${ABOUT[tab]}</p>` : '') + (view.slice(0, shown).map(html).join('') + (view.length > shown ? `<p><button id="more">Показати ще (${view.length - shown})</button></p>` : '') || `<p class="hint">${q ? 'Нічого не знайдено.' : EMPTY[tab]}</p>`);
   counts(); eye.disconnect(); document.querySelectorAll('.lyr').forEach(b => eye.observe(b));
 }
 const html = c => `<article class="card ${cur?.id === c.id ? 'cur' : ''}" data-id="${esc(c.id)}">
-  <div class="song"><div class="title">${esc(c.title)}</div><div class="artist">${esc(c.artist)}</div><div class="era">${c.ua ? 'Українська' : 'Іноземна'} · ${eraOf(c)}</div>
+  <div class="song"><div class="title">${esc(c.title)}</div><div class="artist">${esc(c.artist)}</div><div class="era">${c.ua ? 'Українська' : 'Іноземна'} · ${eraOf(c)}</div>${ownChips(c)}
     <div class="row"><button class="main" data-act="clip">▶ Відрізок</button><button data-act="full">Уся</button><button data-act="tail" title="Останні 5 секунд відрізка">−5</button></div>
     <div class="row"><input data-t="start" aria-label="Початок відрізка" placeholder="поч." value="${c.start != null ? fmt(c.start) : ''}">–<input data-t="end" aria-label="Кінець відрізка" placeholder="кін." value="${c.end != null ? fmt(c.end) : ''}"></div>
     <div class="row"><button data-act="setS">Початок тут</button><button data-act="setE">Кінець тут</button></div>
@@ -203,6 +223,61 @@ const html = c => `<article class="card ${cur?.id === c.id ? 'cur' : ''}" data-i
   <div><label class="l">Що не так?</label><div class="chips">${WHY.map(w => `<button data-why="${w}" aria-pressed="${(c.note || '').includes(w)}">${w}</button>`).join('')}</div>
     <textarea data-f="note" aria-label="Нотатка своїми словами" rows="2" placeholder="Або своїми словами, можна одразу готове питання">${esc(c.note)}</textarea></div>
   <div><div class="lyr" data-lyr="${esc(c.id)}"><span class="hint">Завантажую текст…</span></div></div></article>`;
+/* ---------- blocks: own ones are names in the field b of a card, so a song can be in several ---------- */
+let blk = 'u6080', bq = '';
+const own = () => [...new Set([...cards.flatMap(c => c.b || []), ...ls.get('blocks', [])])].sort((a, b) => a.localeCompare(b, 'uk'));
+const inOwn = (c, n) => (c.b || []).includes(n);
+function setOwn(c, n, on) { if (inOwn(c, n) === on) return; const b = (c.b || []).filter(x => x !== n); if (on) b.push(n); put(c, { b: b.length ? b : null }); }
+const ownChips = c => { const o = own(); return o.length ? `<div class="own" aria-label="Свої блоки">${o.map(n => `<button data-own="${esc(n)}" aria-pressed="${inOwn(c, n)}">${esc(n)}</button>`).join('')}</div>` : ''; };
+const members = k => cards.filter(c => !c.off && (k.startsWith('own:') ? inOwn(c, k.slice(4)) : autoOf(c)?.k === k));
+function blocks() {
+  const o = own(); if (blk.startsWith('own:') && !o.includes(blk.slice(4))) blk = o.length ? 'own:' + o[0] : 'u6080';
+  const mine = blk.startsWith('own:') ? blk.slice(4) : null, a = AUTO.find(b => b.k === blk);
+  const btn = (k, n) => `<button data-blk="${esc(k)}" class="${k === blk ? 'on' : ''}">${esc(n)} <small>${members(k).filter(c => state(c) === 'done').length}</small></button>`;
+  $('rows').innerHTML = `<div class="bv"><div class="bl"><h3>Свої блоки</h3>${o.map(n => btn('own:' + n, n)).join('')}<button class="main" data-bact="new">+ Створити блок</button>
+    <h3>Українські</h3>${AUTO.filter(b => b.ua).map(b => btn(b.k, b.name)).join('')}<h3>Іноземні</h3>${AUTO.filter(b => !b.ua).map(b => btn(b.k, b.name)).join('')}</div>
+    <div class="bs"><div class="bar"><h2>${esc(mine ?? (a.ua ? 'Українські ' : 'Іноземні ') + a.name)}</h2>${mine ? '<button data-bact="list">+ З плейлиста</button><button data-bact="ren">Перейменувати</button><button data-bact="del">Видалити блок</button>' : ''}</div>
+    <p class="hint">${mine ? 'Знайди пісню нижче й додай її сюди. Одна пісня може бути в кількох блоках.' : 'Пісні потрапляють сюди самі, за мовою і роком. Щоб перенести пісню, зміни в ній рік або мову.'}</p>
+    <input type="search" id="bq" placeholder="Знайти пісню серед усіх" aria-label="Знайти пісню серед усіх" value="${esc(bq)}"><div id="bList"></div></div></div>`;
+  counts(); songs();
+}
+function songs() {
+  const mine = blk.startsWith('own:') ? blk.slice(4) : null, q = norm(bq);
+  const list = q ? cards.filter(c => !c.off && norm(c.artist + c.title + c.artist).includes(q)) : members(blk), rest = mine && q ? list.filter(c => !inOwn(c, mine)) : [];
+  const row = c => `<div class="song-r" data-song="${esc(c.id)}"><button data-bact="play" aria-label="Слухати">▶</button><div><p class="t">${esc(c.title)} <span>${esc(c.artist)}</span></p>
+    <p><span class="tag">${autoOf(c) ? (c.ua ? 'Українські ' : 'Іноземні ') + autoOf(c).name : 'Без року'}</span>${(c.b || []).map(n => ` <span class="tag o">· ${esc(n)}</span>`).join('')}${state(c) === 'done' ? '' : ` <span class="tag">· ще не в грі</span>`}</p></div>
+    ${mine ? `<button data-bact="tog" class="${inOwn(c, mine) ? '' : 'main'}">${inOwn(c, mine) ? 'Прибрати' : '+ Додати'}</button>` : '<span></span>'}</div>`;
+  $('bList').innerHTML = (rest.length > 1 && rest.length <= 100 ? `<p><button data-bact="all">Додати всі знайдені (${rest.length})</button></p>` : '') + list.slice(0, shown).map(row).join('') + (list.length > shown ? `<p><button data-bact="more">Показати ще (${list.length - shown})</button></p>` : '')
+    || `<p class="hint">${q ? 'Нічого не знайдено.' : 'Тут поки порожньо. Знайди пісню в пошуку або додай цілий плейлист.'}</p>`;
+}
+function askName(old) {
+  $('bT').textContent = old ? 'Перейменувати блок' : 'Новий блок'; $('bOk').textContent = old ? 'Зберегти назву' : 'Створити'; $('bN').value = old || ''; $('bM').textContent = ''; $('dBlk').showModal(); $('bN').focus();
+  $('bf').onsubmit = e => {
+    e.preventDefault(); const n = $('bN').value.trim().replace(/\s+/g, ' '), low = n.toLowerCase();
+    if (!n) return $('bM').textContent = 'Напиши назву.';
+    if (n !== old && own().some(x => x.toLowerCase() === low && x !== old)) return $('bM').textContent = 'Такий блок уже є.';
+    if (old && n !== old) cards.filter(c => inOwn(c, old)).forEach(c => put(c, { b: c.b.map(x => x === old ? n : x) }));
+    ls.set('blocks', [...ls.get('blocks', []).filter(x => x !== old), n]); blk = 'own:' + n; bq = ''; $('dBlk').close(); render();
+  };
+}
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.own) { const c = cardOf(b); setOwn(c, b.dataset.own, !inOwn(c, b.dataset.own)); return redraw(c); }
+  if (b.dataset.blk) { blk = b.dataset.blk; bq = ''; render(); return document.querySelector('.bs').scrollIntoView({ block: 'nearest' }); }
+  const act = b.dataset.bact; if (!act) return; const mine = blk.slice(4), c = cards.find(x => x.id === b.closest('[data-song]')?.dataset.song);
+  if (act === 'new') askName(); else if (act === 'ren') askName(mine);
+  else if (act === 'list') openAdd(mine);
+  else if (act === 'more') { shown += 60; songs(); }
+  else if (act === 'play') c.end != null ? play(c, c.start || 0, c.end) : play(c, 0);
+  else if (act === 'del') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Точно видалити? Пісні залишаться'; return; }
+    cards.filter(x => inOwn(x, mine)).forEach(x => setOwn(x, mine, false)); ls.set('blocks', ls.get('blocks', []).filter(x => x !== mine)); render();
+  } else if (act === 'tog' || act === 'all') {
+    if (act === 'tog') setOwn(c, mine, !inOwn(c, mine)); else cards.filter(x => !x.off && norm(x.artist + x.title + x.artist).includes(norm(bq))).forEach(x => setOwn(x, mine, true));
+    songs(); const s = document.querySelector('.bl .on small'); if (s) s.textContent = members(blk).filter(x => state(x) === 'done').length;
+  }
+});
+$('rows').addEventListener('input', e => { if (e.target.id === 'bq') { bq = e.target.value; shown = 30; songs(); } });
 const cardOf = el => cards.find(c => c.id === el.closest('.card')?.dataset.id);
 const redraw = c => { const el = document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`); if (!el) return; const lyr = el.querySelector('.lyr'), open = el.querySelector('details').open; el.outerHTML = html(c); const n = document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`); n.querySelector('.lyr').replaceWith(lyr); n.querySelector('details').open = open; paint(c); };
 
@@ -328,21 +403,24 @@ async function addLinks(text) {
   return { added, had, broken };
 }
 const songsN = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'пісню' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'пісні' : 'пісень');
-function result({ added, had, broken }) {
+function result({ added, had, broken }, block) {
   const box = (cls, head, items, foot = '') => items.length ? `<div class="res ${cls}"><b>${head}</b><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>${foot}</div>` : '';
   const name = c => `${esc(c.artist)} — ${esc(c.title)}`;
   $('resT').textContent = added.length ? `Додано ${songsN(added.length)}` : 'Нічого не додано';
-  $('resB').innerHTML = box('', `Додано: ${added.length}`, added.map(name)) + box('had', `Не додано, бо вже є: ${had.length}`, had.map(c => `${name(c)} <span>· «${TABS[state(c)]}»</span>`)) + box('err', `Не додано, бо не відкрилися: ${broken.length}`, broken.map(esc))
+  $('resB').innerHTML = (block && added.length + had.length ? `<p>Усі ці пісні тепер у блоці «${esc(block)}», навіть ті, що вже були.</p>` : '') + box('', `Додано: ${added.length}`, added.map(name)) + box('had', `Не додано, бо вже є: ${had.length}`, had.map(c => `${name(c)} <span>· «${TABS[state(c)]}»</span>`)) + box('err', `Не додано, бо не відкрилися: ${broken.length}`, broken.map(esc))
     + (added.length ? '<p>Далі потрібні питання: попроси Codex «опрацюй нові пісні» або натисни «Для ChatGPT».</p>' : '');
   $('dAdd').close(); $('dRes').showModal();
 }
-$('bAdd').onclick = () => { $('addMsg').textContent = ''; $('dAdd').showModal(); };
+function openAdd(block = '') { $('addMsg').textContent = ''; $('addB').innerHTML = '<option value="">Не додавати в свій блок</option>' + own().map(n => `<option ${n === block ? 'selected' : ''} value="${esc(n)}">${esc(n)}</option>`).join(''); $('dAdd').showModal(); }
+$('bAdd').onclick = () => openAdd(tab === 'blocks' && blk.startsWith('own:') ? blk.slice(4) : '');
 $('addGo').onclick = async () => {
   const b = $('addGo'); if (!$('links').value.trim()) return $('addMsg').textContent = 'Встав хоча б одне посилання.';
   if (!ready) return $('addMsg').textContent = 'Ще вантажиться, спробуй за кілька секунд.';
   b.disabled = true; b.textContent = 'Додаю…'; $('addMsg').textContent = '';
   let r; try { r = await addLinks($('links').value); } catch { $('addMsg').textContent = 'Не вдалося додати. Перевір інтернет і спробуй ще раз.'; } b.disabled = false; b.textContent = 'Додати';
-  if (!r) return; $('links').value = ''; if (r.added.length) { tab = 'fresh'; $('fq').value = ''; render(); save(); } result(r);
+  if (!r) return; $('links').value = ''; const block = $('addB').value; if (block) [...r.added, ...r.had].forEach(c => setOwn(c, block, true));
+  if (block) render(); else if (r.added.length) { tab = 'fresh'; $('fq').value = ''; render(); }
+  if (r.added.length || block && r.had.length) save(); result(r, block);
 };
 
 /* ---------- plain ChatGPT ---------- */

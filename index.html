@@ -147,6 +147,7 @@
   .sh h2 { font: 800 14px Manrope, sans-serif; margin: 0; }
   .sh button { border: 0; background: none; color: var(--accent); font: 700 13px Manrope, sans-serif; padding: 8px 0 8px 16px; cursor: pointer; }
   .blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .blocks.two { grid-template-columns: 1fr 1fr; } .blk .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .blk { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 8px; border-radius: 11px; background: var(--bg2); cursor: pointer; font-weight: 800; font-size: 13px; white-space: nowrap; }
   .blk input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
   .blk .box { flex: none; width: 18px; height: 18px; border-radius: 6px; border: 2px solid #6d6479; display: grid; place-items: center; }
@@ -231,7 +232,8 @@
   <div class="cols"><h1>Нова гра</h1>
   <button class="big-btn alt" id="resume" hidden></button>
   <div><section><div class="sh"><h2>Українські</h2><button data-all="ua"></button></div><div class="blocks" id="bUa"></div></section>
-  <section><div class="sh"><h2>Іноземні</h2><button data-all="en"></button></div><div class="blocks" id="bEn"></div></section></div>
+  <section><div class="sh"><h2>Іноземні</h2><button data-all="en"></button></div><div class="blocks" id="bEn"></div></section>
+  <section id="secOwn" hidden><div class="sh"><h2>Свої блоки</h2><button data-all="own"></button></div><div class="blocks two" id="bOwn"></div></section></div>
   <div><section><div class="sh"><h2>Скільки пісень</h2></div>
     <div class="counts" id="counts"></div></section>
   <section><div class="sh"><h2>Скільки команд</h2><button id="reroll">🎲 Інші назви</button></div>
@@ -409,7 +411,10 @@ function planned() {
   if (k < 2 || n % k === 0) return n;
   const up = Math.ceil(n / k) * k; return up <= have ? up : Math.floor(n / k) * k;
 }
-const pool = () => all.filter(c => picked.has(blockOf(c).k));
+// own blocks made in the admin page: names in the field b of a card; a song is played when any of its blocks is ticked
+let OWN = [];
+const pool = () => all.filter(c => picked.has(blockOf(c).k) || (c.b || []).some(n => picked.has('own:' + n)));
+const group = g => g === 'own' ? OWN.map(b => b.k) : BLOCKS.filter(x => x.ua === (g === 'ua')).map(x => x.k);
 const songs = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'пісня' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'пісні' : 'пісень');
 
 function openSetup() {
@@ -417,6 +422,8 @@ function openSetup() {
   document.body.classList.add('setup-on');
   for (const [box, ua] of [['bUa', true], ['bEn', false]])
     $(box).innerHTML = BLOCKS.filter(b => b.ua === ua).map(b => `<label class="blk" style="--c:${b.c}"><input type="checkbox" value="${b.k}"><span class="box"></span>${b.name}<small>${all.filter(c => blockOf(c) === b).length}</small></label>`).join('');
+  $('secOwn').hidden = !OWN.length;
+  $('bOwn').innerHTML = OWN.map(b => `<label class="blk" style="--c:#4a6fc4"><input type="checkbox" value="${esc(b.k)}"><span class="box"></span><span class="nm">${esc(b.name)}</span><small>${all.filter(c => (c.b || []).includes(b.name)).length}</small></label>`).join('');
   $('counts').innerHTML = [...COUNTS, 'all'].map(n => `<button data-n="${n}">${n === 'all' ? 'Всі' : n}</button>`).join('') + '<input class="cnt" id="cnt" type="number" inputmode="numeric" min="1" placeholder="своє" aria-label="Своя кількість пісень">';
   $('cnt').value = want === 'all' || COUNTS.includes(want) ? '' : want;
   $('tcount').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button data-k="${n}">${n}</button>`).join('');
@@ -430,7 +437,7 @@ function paintNames() {
 }
 function paintSetup() {
   document.querySelectorAll('.blocks input').forEach(i => i.checked = picked.has(i.value));
-  document.querySelectorAll('[data-all]').forEach(b => { const ks = BLOCKS.filter(x => x.ua === (b.dataset.all === 'ua')).map(x => x.k); b.textContent = ks.every(k => picked.has(k)) ? 'Зняти всі' : 'Вибрати всі'; });
+  document.querySelectorAll('[data-all]').forEach(b => { const ks = group(b.dataset.all); b.textContent = ks.every(k => picked.has(k)) ? 'Зняти всі' : 'Вибрати всі'; });
   document.querySelectorAll('#counts button').forEach(b => b.classList.toggle('on', b.dataset.n === String(want)));
   $('cnt').classList.toggle('on', want !== 'all' && !COUNTS.includes(want));
   document.querySelectorAll('#tcount button').forEach(b => b.classList.toggle('on', +b.dataset.k === cfg.n));
@@ -461,7 +468,7 @@ $('setup').addEventListener('click', e => {
   if (b.id === 'reroll') { rollTeams(); paintNames(); }
   if (b.dataset.i) { cfg.teams[+b.dataset.i] = newTeam(cfg.teams); paintNames(); }
   if (b.dataset.k) { cfg.n = +b.dataset.k; paintNames(); paintSetup(); }
-  if (b.dataset.all) { const ks = BLOCKS.filter(x => x.ua === (b.dataset.all === 'ua')).map(x => x.k), off = ks.every(k => picked.has(k)); ks.forEach(k => off ? picked.delete(k) : picked.add(k)); paintSetup(); }
+  if (b.dataset.all) { const ks = group(b.dataset.all), off = ks.every(k => picked.has(k)); ks.forEach(k => off ? picked.delete(k) : picked.add(k)); paintSetup(); }
 });
 $('go').onclick = newGame; $('resume').onclick = showGame; $('bMenu').onclick = openSetup;
 
@@ -673,6 +680,7 @@ document.addEventListener('keydown', e => { if (document.body.classList.contains
 
 fetch('cards.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
   all = d = d.filter(c => c.ok && !c.off);   // only approved songs are played
+  OWN = [...new Set(d.flatMap(c => c.b || []))].sort((a, b) => a.localeCompare(b, 'uk')).map(name => ({ k: 'own:' + name, name })); OWN.forEach(b => picked.add(b.k));
   const g = store.get('game', null), by = new Map(d.map(c => [c.id, c]));
   if (g) { deck = g.ids.map(i => by.get(i)).filter(Boolean); if (deck.length === g.ids.length) { pos = g.pos; score = g.score; teams = g.teams || []; base = g.base ?? deck.length; tie = g.tie || []; } else deck = []; }
   openSetup();

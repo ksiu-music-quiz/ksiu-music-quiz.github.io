@@ -9,7 +9,8 @@ All data is in `cards.json`. Never edit it by hand: use `python3 tools/quiz.py` 
 ## When they give you links or a playlist ("додай ці пісні")
 1. `python3 tools/quiz.py pull`
 2. `python3 tools/quiz.py add "LINK"` for YouTube or YouTube Music songs and playlists. A playlist must be public or unlisted. For songs given by name, find the official audio on YouTube and use its link.
-3. Continue with the next section.
+3. For an own block ("додай у блок Концерти"): `add "LINK" --block "Концерти"`. Songs that are already in the game get into the block too. The blocks by language and year need nothing: they come from `ua` and `year`.
+4. Continue with the next section.
 
 ## When they say "опрацюй нотатки" / "опрацюй нові пісні"
 1. `pull`, then `todo`: it lists the new songs and the cards with notes.
