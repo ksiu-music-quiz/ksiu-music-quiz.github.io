@@ -166,7 +166,7 @@
   .big-btn.alt { background: var(--bg2); color: #f4eef9; margin-bottom: 8px; }
   .counts.six { grid-template-columns: repeat(6, 1fr); }
   .names { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-  .names button { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 8px; border: 0; border-radius: 11px; background: var(--bg2); color: inherit; font: 700 12.5px Manrope, sans-serif; text-align: left; cursor: pointer; }
+  .names button { display: flex; align-items: center; gap: 6px; min-width: 0; height: 38px; padding: 0 7px; border: 0; border-radius: 11px; background: var(--bg2); color: inherit; font: 700 12.5px Manrope, sans-serif; text-align: left; cursor: pointer; }
   .names button span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [hidden] { display: none !important; }
   @media (min-width: 900px) {
@@ -392,11 +392,13 @@ const COUNTS = [10, 20, 50];
 let want = store.get('count', 20), picked = new Set(BLOCKS.map(b => b.k));   // want: a number or 'all'
 const cfg = { n: store.get('teams', {}).n || 1, teams: [] };
 // funny team names: any adjective goes with any noun, because both are plural
-const ADJ = 'Веселі,Щасливі,Сонні,Танцюючі,Космічні,Шалені,Голосні,Сміливі,Загадкові,Рок-н-рольні,Нахабні,Романтичні,Гламурні,Підступні,Ліниві,Голодні,Модні,Хитрі,Бадьорі,Солодкі,Джазові,Мрійливі,Грайливі,Легендарні,Неспинні,Вусаті,Пухнасті,Зухвалі,Розумні,Дикі'.split(',');
+const ADJ = 'Веселі,Щасливі,Сонні,Танцюючі,Космічні,Шалені,Голосні,Сміливі,Загадкові,Співучі,Нахабні,Романтичні,Гламурні,Підступні,Ліниві,Голодні,Модні,Хитрі,Бадьорі,Солодкі,Джазові,Мрійливі,Грайливі,Легендарні,Неспинні,Вусаті,Пухнасті,Зухвалі,Розумні,Дикі'.split(',');
 const NOUN = '🍌 банани,🍅 помідори,🍆 баклажани,🥒 огірки,🥕 морквинки,🥑 авокадо,🥦 броколі,🌽 качани,🧅 цибулини,🧄 часнички,🥔 картоплини,🍄 гриби,🍉 кавуни,🍋 лимони,🍍 ананаси,🍑 персики,🍓 полунички,🍒 вишеньки,🥝 ківі,🍐 груші,🍇 виноградинки,🐱 котики,🐶 песики,🐸 жабки,🐼 панди,🐨 коали,🦊 лисички,🐧 пінгвіни,🦄 єдинороги,🐙 восьминоги,🐹 хом’яки,🐰 зайці,🦉 сови,🦆 качки,🐢 черепахи,🐝 бджілки,🐷 поросята,🦔 їжаки,🦒 жирафи,🐿️ білки,🐐 кози,🦀 краби,🐳 кити,🦥 лінивці'.split(',').map(x => [x.slice(0, x.indexOf(' ')), x.slice(x.indexOf(' ') + 1)]);
+const NAME_MAX = 15;   // longer names do not fit two in a row on a phone
 function newTeam(others) {
-  const free = (list, used) => { const a = list.filter(x => !used.has(x)); return a[Math.random() * a.length | 0]; };
-  const adj = free(ADJ, new Set(others.map(t => t.adj))), noun = free(NOUN, new Set(others.map(t => t.noun)));
+  const adjs = new Set(others.map(t => t.adj)), nouns = new Set(others.map(t => t.noun));
+  const fits = ADJ.filter(a => !adjs.has(a)).flatMap(a => NOUN.filter(n => !nouns.has(n) && (a + ' ' + n[1]).length <= NAME_MAX).map(n => [a, n]));
+  const [adj, noun] = fits[Math.random() * fits.length | 0];
   return { adj, noun, emoji: noun[0], name: adj + ' ' + noun[1] };
 }
 function rollTeams() { cfg.teams = []; while (cfg.teams.length < 6) cfg.teams.push(newTeam(cfg.teams)); }
