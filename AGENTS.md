@@ -28,6 +28,9 @@ All data is in `cards.json`. Never edit it by hand: use `python3 tools/quiz.py` 
 ## When they say "постав відрізки" (questions made in a plain chat have no clip)
 `python3 tools/quiz.py times` finds the times and publishes them by itself (needs `key.txt`). A GitHub robot does the same after every save, but from this computer more songs are found. Then `pull`, and name the songs that still have no clip: the person sets those by ear in the admin page.
 
+## If they ask to change the rules for questions
+Change both `rules.md` (yours) and `chatgpt.md` (the instruction of the ChatGPT project): they must say the same.
+
 ## Never
 - Never set `ok`: only the person approves a card, in the admin page. Only approved cards appear in the game.
 - Never change a card approved by the person, unless they left a note on it.

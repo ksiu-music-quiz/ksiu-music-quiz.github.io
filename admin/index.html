@@ -30,6 +30,10 @@
   .tabs button { background: none; color: var(--muted); padding: 8px 10px; } .tabs button.on { background: var(--panel); color: var(--ink); }
   .tabs small { font-weight: 700; color: var(--accent); }
   #fq { width: 210px; }
+  .mode { display: flex; flex: none; gap: 3px; padding: 3px; margin-right: 8px; border-radius: 12px; background: var(--panel); }
+  .mode button { min-height: 34px; padding: 5px 14px; background: none; color: var(--muted); font-weight: 800; border-radius: 9px; } .mode [data-mode=blocks] { color: #9dbbff; }
+  .mode .on, .mode [data-mode].on { background: var(--accent); color: #17151f; }
+  body.blk { --accent: #9dbbff; --bg: #151b2b; --panel: #222c44; --line: #34405e; }
   main { padding: 8px 16px 90px; max-width: 1500px; margin: auto; }
   .card { display: grid; grid-template-columns: 272px minmax(200px, .8fr) minmax(200px, .8fr) minmax(260px, 1.2fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
   .card > div { min-width: 0; }
@@ -60,6 +64,7 @@
   .res b { display: block; font-size: 16px; } .res ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; max-height: 26vh; overflow-y: auto; } .res li span { color: var(--muted); }
   .wait { color: var(--accent); font-size: 13px; font-weight: 700; margin-top: 8px; }
   .era .tag { white-space: nowrap; }
+  .once { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; } .once summary { cursor: pointer; font-weight: 700; } .once ol { margin: 10px 0; padding-left: 20px; }
   .own { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .own button { min-height: 26px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); background: none; border-radius: 7px; } .own button[aria-pressed=true] { background: #3a4d78; border-color: #6f8fd6; }
   .bv { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; padding: 14px 0; align-items: start; }
   .bl h3 { font-size: 13px; color: var(--muted); margin: 16px 0 6px; } .bl h3:first-child { margin-top: 0; }
@@ -72,7 +77,7 @@
   #login { max-width: 430px; margin: 12vh auto; padding: 0 16px; } #login input { width: 100%; margin: 14px 0 10px; } #login button { width: 100%; min-height: 50px; }
   #toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: #000e; border-radius: 12px; padding: 10px 16px; z-index: 9; font-weight: 700; max-width: 90vw; }
   @media (max-width: 1050px) { .card { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 680px) { .bv { grid-template-columns: minmax(0, 1fr); gap: 16px; } .card { grid-template-columns: minmax(0, 1fr); } .lyr { height: 200px; } #ytw { width: 132px; height: 75px; } #fq { width: 100%; } .tabs { flex-wrap: nowrap; overflow-x: auto; } .tabs { max-width: 100%; } .tabs button { white-space: nowrap; flex: none; } main { padding: 4px 12px 90px; } header { padding: 8px 12px; gap: 8px; } }
+  @media (max-width: 680px) { .bv { grid-template-columns: minmax(0, 1fr); gap: 16px; } .card { grid-template-columns: minmax(0, 1fr); } .lyr { height: 200px; } #ytw { width: 132px; height: 75px; } #fq { width: 100%; } .tabs { flex-wrap: nowrap; overflow-x: auto; } .nav { flex-wrap: wrap; } .nav .grow { display: none; } .mode { margin-right: 0; } .mode button { padding: 5px 10px; } .tabs { flex: 1; min-width: 0; } .tabs button { white-space: nowrap; flex: none; } main { padding: 4px 12px 90px; } header { padding: 8px 12px; gap: 8px; } }
 </style>
 </head>
 <body>
@@ -88,7 +93,7 @@
   <div class="bar"><h1>Ксюшин <span>музичний квіз</span></h1><span class="grow"></span><button id="bAdd" class="main">+ Додати пісні</button><button id="bGpt">Для ChatGPT</button><button id="bOut">Вийти</button></div>
   <div class="player"><div id="ytw"><div id="yt"></div></div><div><div id="np">Вибери пісню нижче</div><div id="tm">0:00</div>
     <div class="row"><button id="pp" aria-label="Грати або пауза">⏯</button><button id="b5">−5 с</button><button id="f5">+5 с</button></div></div></div>
-  <div class="bar"><div class="bar tabs" id="tabs"></div><span class="grow"></span><input type="search" id="fq" placeholder="Пошук" aria-label="Пошук"></div>
+  <div class="bar nav"><div class="mode" id="mode"><button data-mode="songs">Пісні</button><button data-mode="blocks">Блоки</button></div><div class="bar tabs" id="tabs"></div><span class="grow"></span><input type="search" id="fq" placeholder="Пошук" aria-label="Пошук"></div>
 </header>
 <main id="rows"></main>
 <button id="save" class="main" hidden></button>
@@ -107,9 +112,14 @@
   <div class="bar"><button class="main" data-close>Зрозуміло</button></div></dialog>
 
 <dialog id="dGpt"><h2>Питання через ChatGPT</h2>
-  <p>Якщо користуєшся Codex, просто напиши йому «опрацюй нові пісні й нотатки». Це вікно для звичайного чату.</p>
-  <p><b>1.</b> Скопіюй завдання і встав його в ChatGPT. <span id="gptN" class="hint"></span></p>
-  <div class="bar"><button class="main" id="gptCopy">Скопіювати завдання</button></div>
+  <p class="hint">Якщо користуєшся Codex, просто напиши йому «опрацюй нові пісні й нотатки». Це вікно для звичайного ChatGPT.</p>
+  <details class="once" id="gptOnce"><summary>Перший раз: налаштуй проєкт</summary>
+    <ol><li>У ChatGPT створи новий проєкт, наприклад «Музичний квіз».</li><li>Відкрий у ньому налаштування або меню «⋯» і знайди інструкції проєкту.</li><li>Скопіюй інструкцію кнопкою нижче, встав туди й збережи.</li></ol>
+    <div class="bar"><button id="gptRules">Скопіювати інструкцію</button></div>
+    <p class="hint">Далі питай тільки в цьому проєкті: правила він уже знає.</p></details>
+  <p id="gptNew" class="res had" hidden>Правила оновилися. Скопіюй інструкцію ще раз і заміни її в проєкті.</p>
+  <p><b>1.</b> Скопіюй пісні й встав їх у новий чат у проєкті. <span id="gptN" class="hint"></span></p>
+  <div class="bar"><button class="main" id="gptCopy">Скопіювати пісні</button><button id="gptFull">Без проєкту: пісні з інструкцією</button></div>
   <p><b>2.</b> Встав сюди всю відповідь ChatGPT.</p>
   <textarea id="gptIn" aria-label="Відповідь ChatGPT"></textarea><p id="gptMsg" class="hint" aria-live="polite"></p>
   <div class="bar"><button class="main" id="gptGo">Вставити в картки</button><button data-close>Закрити</button></div></dialog>
@@ -195,7 +205,8 @@ const state = c => c.off ? 'off' : !c.q ? 'fresh' : c.note ? 'notes' : c.ok ? 'd
 function counts() {
   const n = {}; cards.forEach(c => { const s = state(c); n[s] = (n[s] || 0) + 1; });
   $('tabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t} <small>${n[k] || 0}</small></button>`).join('');
-  $('tabs').innerHTML += `<button data-tab="blocks" class="${tab === 'blocks' ? 'on' : ''}">Блоки пісень <small>${AUTO.length + own().length}</small></button>`; $('fq').hidden = tab === 'blocks';
+  const inB = tab === 'blocks'; document.body.classList.toggle('blk', inB); $('tabs').hidden = inB; $('mode').querySelectorAll('button').forEach(b => { const on = (b.dataset.mode === 'blocks') === inB; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('fq').hidden = tab === 'blocks';
   const p = Object.keys(pend).length; $('save').hidden = !p; if (!busy) $('save').textContent = `Зберегти зміни (${p})`;
 }
 const EMPTY = { review: 'Усе перевірено.', notes: 'Допрацьовувати нічого.', fresh: 'Нових пісень немає. Додай їх кнопкою вгорі.', done: 'Тут порожньо.', off: 'Тут порожньо.' };
@@ -312,6 +323,8 @@ $('rows').addEventListener('change', e => {
   if (f === 'v') { v = vid(v); if (!v) return toast('Це не схоже на посилання YouTube.'); delete LYR[c.id]; put(c, { v, l: null, notime: null }); return lyr(c); }
   put(c, f === 'note' && v ? { note: v, ok: null } : { [f]: v }); if (f !== 'q' && f !== 'a') redraw(c); else paint(c);
 });
+let songTab = 'review';
+$('mode').addEventListener('click', e => { const m = e.target.closest('button')?.dataset.mode; if (!m || (m === 'blocks') === (tab === 'blocks')) return; if (m === 'blocks') songTab = tab; tab = m === 'blocks' ? 'blocks' : songTab; $('fq').value = ''; render(); scrollTo(0, 0); });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.tab; $('fq').value = ''; render(); scrollTo(0, 0); });
 $('fq').addEventListener('input', () => render());
 $('save').onclick = save;
@@ -425,30 +438,39 @@ $('addGo').onclick = async () => {
 
 /* ---------- plain ChatGPT ---------- */
 const BATCH = 6, work = () => cards.filter(c => ['notes', 'fresh'].includes(state(c))).slice(0, BATCH);
-$('bGpt').onclick = () => { const all = cards.filter(c => ['notes', 'fresh'].includes(state(c))).length; $('gptN').textContent = all ? `За один раз: ${Math.min(BATCH, all)} з ${all} пісень.` : 'Зараз немає нових пісень чи нотаток.'; $('gptCopy').disabled = !all; $('gptMsg').textContent = ''; $('dGpt').showModal(); };
+$('bGpt').onclick = () => { const all = cards.filter(c => ['notes', 'fresh'].includes(state(c))).length; $('gptN').textContent = all ? `За один раз: ${Math.min(BATCH, all)} з ${all} пісень.` : 'Зараз немає нових пісень чи нотаток.'; $('gptCopy').disabled = !all; $('gptFull').disabled = !all; $('gptMsg').textContent = ''; const seen = ls.get('gptRules', null); $('gptOnce').open = !seen; $('gptNew').hidden = true; $('dGpt').showModal();
+  if (seen) rulesText().then(t => { if (t !== seen) { $('gptNew').hidden = false; $('gptOnce').open = true; } }).catch(() => {}); };
+const rulesText = async () => { const r = await fetch('../chatgpt.md', { cache: 'no-cache' }); if (!r.ok) throw 0; return (await r.text()).trim(); };
 async function task() {
-  const rules = await (await fetch('../rules.md', { cache: 'no-cache' })).text(), out = [];
+  const out = [];
   // lines sung more than once are the chorus: mark them, so that the answer is not taken from there
   const marked = L => { const n = {}; L.forEach(l => { const k = norm(l.s); n[k] = (n[k] || 0) + 1; }); return L.map(l => l.s + (n[norm(l.s)] > 1 ? `  ×${n[norm(l.s)]}` : '')).join('\n'); };
   for (const c of work()) {
     let L = []; try { L = await getLyr(c); } catch {}
     out.push(`### id: ${c.id}\nПісня: ${c.artist} — ${c.title}\nРік зараз: ${c.year || 'невідомий'}\nВідео: https://youtu.be/${c.v}\nНотатка людини: ${c.note || 'немає, це нова пісня'}\nПитання зараз: ${c.q ? c.q + ' → ' + c.a : 'немає'}\nВже відхилені: ${(c.tried || []).join(' | ') || 'немає'}\nТекст:\n${marked(L) || 'не знайдено, пошукай в інтернеті'}`);
   }
-  return `Ти допомагаєш робити картки для музичної вікторини. Придумай питання для кожної пісні внизу за правилами.\n\n${rules}\n\n# Формат відповіді\nСпершу мовчки перевір кожну картку за правилами. Рік першого виходу й офіційну назву перевір в інтернеті. Потім дай ЛИШЕ один блок коду з JSON, без пояснень усередині:\n[{"id":"…","artist":"…","title":"…","year":2001,"ua":true,"q":"…","a":"…","line":"…"}]\nВАЖЛИВО: відповідь не з приспіву. Рядки з позначкою ×2, ×3 повторюються, отже це приспів: не став на них питання. Винятки: пісня непопулярна або в нотатці людини є «Зроби питання по приспіву». Перед відповіддю перевір це для кожної картки. Саму позначку не копіюй.\nline: повний рядок пісні, у якому звучить відповідь, слово в слово. Час відрізка не вказуй і не шукай: його поставить програма за цим рядком. Усе, що в правилах про секунди, теж зробить вона. ua: true для україномовних пісень. Якщо пісня російськомовна або не підходить: {"id":"…","off":true}. Після блоку коду одним реченням напиши, у чому не впевнений.\n\n# Пісні\n\n${out.join('\n\n')}`;
+  return `Зроби питання для цих пісень (${out.length}) за інструкцією. Нагадую: відповідь не з приспіву, тобто не з рядків ×2, ×3. Поверни один блок JSON.\n\n${out.join('\n\n')}`;
 }
-$('gptCopy').onclick = async () => {
-  const b = $('gptCopy'); b.disabled = true; b.textContent = 'Збираю тексти…';
-  try { const t = await task(); try { await navigator.clipboard.writeText(t); toast('Скопійовано. Встав у ChatGPT.'); } catch { $('gptIn').value = t; $('gptIn').select(); $('gptMsg').textContent = 'Браузер не дав скопіювати. Завдання нижче: скопіюй його вручну, потім очисть поле.'; } } catch { $('gptMsg').textContent = 'Не вдалося зібрати завдання. Перевір інтернет.'; }
-  b.disabled = false; b.textContent = 'Скопіювати завдання';
-};
-function take(text) {
+async function copyBtn(id, make, done) {
+  const b = $(id), was = b.textContent; b.disabled = true; b.textContent = 'Готую…'; $('gptMsg').textContent = '';
+  try { const t = await make(); try { await navigator.clipboard.writeText(t); toast(done); } catch { $('gptIn').value = t; $('gptIn').select(); $('gptMsg').textContent = 'Браузер не дав скопіювати. Текст вище: скопіюй його вручну, потім очисть поле.'; } if (id === 'gptRules') { ls.set('gptRules', t); $('gptNew').hidden = true; } } catch { $('gptMsg').textContent = 'Не вдалося підготувати текст. Перевір інтернет.'; }
+  b.disabled = false; b.textContent = was;
+}
+$('gptRules').onclick = () => copyBtn('gptRules', rulesText, 'Інструкцію скопійовано. Встав її в інструкції проєкту.');
+$('gptCopy').onclick = () => copyBtn('gptCopy', task, 'Пісні скопійовано. Встав їх у чат у проєкті.');
+$('gptFull').onclick = () => copyBtn('gptFull', async () => await rulesText() + '\n\n# Пісні\n\n' + await task(), 'Скопійовано. Встав у ChatGPT.');
+async function take(text) {
   const m = text.match(/\[\s*\{[\s\S]*\}\s*\]/); if (!m) throw 0;
-  const list = JSON.parse(m[0]), res = { ok: 0, bad: [] };
+  const list = JSON.parse(m[0]), res = { ok: 0, bad: [] }, good = new Set();
+  for (const v of list.map(r => r.video && vid(r.video)).filter(Boolean)) try { if ((await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v))).ok) good.add(v); } catch {}   // a made-up link is not taken
   for (const r of list) {
     const c = cards.find(x => x.id === r.id); if (!c || c.ok && !c.note) { res.bad.push(r.title || r.id); continue; }
     if (r.off === true) { put(c, { off: true, note: '' }); res.ok++; continue; }
     if (typeof r.q !== 'string' || typeof r.a !== 'string' || !r.q.trim() || !r.a.trim()) { res.bad.push(c.title); continue; }
     const f = { q: bare(r.q), a: bare(r.a), note: '', ok: null, line: typeof r.line === 'string' && r.line.trim() ? r.line.trim() : null, start: null, end: null, notime: null };
+    // only the clip was too short: the question stays, the clip starts earlier
+    if (c.q === f.q && c.a === f.a && c.end != null && !r.video) { delete f.start; delete f.end; delete f.line; if (/закороткий/i.test(c.note || '')) f.start = Math.max(0, Math.min((c.start || 0) - 5, c.end - 30)); }
+    if (r.video && /версія/i.test(c.note || '') && good.has(vid(r.video))) { f.v = vid(r.video); f.l = null; }
     if (c.q && c.q !== f.q) f.tried = [...(c.tried || []), `${c.q} → ${c.a}`];
     for (const k of ['artist', 'title']) if (typeof r[k] === 'string' && r[k].trim()) f[k] = r[k].trim();
     if (Number.isInteger(r.year) && r.year > 1900 && r.year < 2100) f.year = r.year; if (typeof r.ua === 'boolean') f.ua = r.ua;
@@ -456,8 +478,8 @@ function take(text) {
   }
   return res;
 }
-$('gptGo').onclick = () => {
-  let r; try { r = take($('gptIn').value); } catch { return $('gptMsg').textContent = 'Не бачу тут карток. Скопіюй відповідь ChatGPT повністю, разом із блоком коду.'; }
+$('gptGo').onclick = async () => {
+  let r; try { r = await take($('gptIn').value); } catch { return $('gptMsg').textContent = 'Не бачу тут карток. Скопіюй відповідь ChatGPT повністю, разом із блоком коду.'; }
   $('gptMsg').textContent = `Оновлено карток: ${r.ok}.` + (r.bad.length ? ` Не вийшло: ${r.bad.join(', ')}.` : '') + ''; if (r.ok) { $('dGpt').close(); toast('Питання вставлено, зберігаю.'); save(); $('gptIn').value = ''; tab = 'review'; $('fq').value = ''; render(); }
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
