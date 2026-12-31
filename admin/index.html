@@ -144,21 +144,24 @@ async function save() {
       catch (e) { if (e.code === 409 && a < 3) continue; throw e; }
       // keep what was changed while the save was running
       for (const id in sent) { for (const k in sent[id]) if (pend[id] && JSON.stringify(pend[id][k]) === JSON.stringify(sent[id][k])) delete pend[id][k]; if (pend[id] && !Object.keys(pend[id]).length) delete pend[id]; }
-      ls.set('pend', pend); cards = apply(next); toast(cards.some(untimed) ? 'Збережено. Відрізки поставляться самі приблизно за хвилину.' : Object.keys(sent).some(id => cards.find(c => c.id === id)?.ok) ? 'Збережено. У грі з\'явиться за 1–2 хвилини.' : 'Збережено.'); cards.filter(c => sent[c.id] && untimed(c)).forEach(redraw); watch(); break;
+      ls.set('pend', pend); cards = apply(next); toast(cards.some(untimed) ? 'Збережено. Шукаю час для відрізків, це близько хвилини.' : Object.keys(sent).some(id => cards.find(c => c.id === id)?.ok) ? 'Збережено. У грі з\'явиться за 1–2 хвилини.' : 'Збережено.'); cards.filter(c => sent[c.id] && untimed(c)).forEach(redraw); watch(); break;
     }
   } catch (e) { toast([401, 403, 404].includes(e.code) ? 'Ключ не дозволяє зберігати: він неправильний або його термін минув. Зміни не зникли.' : 'Не вдалося зберегти. Перевір інтернет і спробуй ще раз, зміни не зникли.'); }
   busy = false; $('save').disabled = false; counts();
 }
 // questions without a clip: a GitHub robot (.github/workflows/timing.yml) times them after a save; look for its answer
+const noClip = c => !c.q || !c.a ? 'Відрізка ще немає, бо немає питання. Спершу потрібне питання від Codex або ChatGPT.'
+  : c.notime ? 'Часу для цієї пісні не знайшлося. Увімкни «Уся» і натисни «Кінець тут» перед самою відповіддю.'
+  : pend[c.id] ? 'Відрізка ще немає. Збережи зміни, і я пошукаю час.' : 'Шукаю час для відрізка, це близько хвилини.';
 const untimed = c => c.q && c.end == null && !c.off && !c.notime;
 let watching = 0;
 function watch() {
   if (watching || !cards.some(untimed)) return; watching = 1; const till = Date.now() + 6 * 60e3;
   const look = async () => {
     if (!busy) try {
-      const next = apply((await pull()).list), by = new Map(next.map(c => [c.id, c])); let n = 0;
-      cards.filter(untimed).forEach(c => { const x = by.get(c.id); if (!x || untimed(x) || x.q !== c.q) return; const v = c.v; for (const k of ['start', 'end', 'notime', 'v', 'l', 'line']) x[k] == null ? delete c[k] : c[k] = x[k]; if (c.v !== v) delete LYR[c.id]; n++; redraw(c); if (c.v !== v) lyr(c); });
-      if (n) toast(`Відрізки готові: ${n}. Можна слухати.`);
+      const next = apply((await pull()).list), by = new Map(next.map(c => [c.id, c])), found = [], lost = [];
+      cards.filter(untimed).forEach(c => { const x = by.get(c.id); if (!x || untimed(x) || x.q !== c.q) return; const v = c.v; (x.end != null ? found : lost).push(c.title); for (const k of ['start', 'end', 'notime', 'v', 'l', 'line']) x[k] == null ? delete c[k] : c[k] = x[k]; if (c.v !== v) delete LYR[c.id]; redraw(c); if (c.v !== v) lyr(c); });
+      if (found.length || lost.length) toast([found.length && `Відрізок готовий: ${found.join(', ')}.`, lost.length && `Час не знайшовся, постав відрізок вручну: ${lost.join(', ')}.`].filter(Boolean).join(' '), 9000);
     } catch {}
     if (cards.some(untimed) && Date.now() < till) setTimeout(look, 10e3); else watching = 0;
   };
@@ -189,7 +192,7 @@ const html = c => `<article class="card ${cur?.id === c.id ? 'cur' : ''}" data-i
     <div class="row"><button class="main" data-act="clip">▶ Відрізок</button><button data-act="full">Уся</button><button data-act="tail" title="Останні 5 секунд відрізка">−5</button></div>
     <div class="row"><input data-t="start" aria-label="Початок відрізка" placeholder="поч." value="${c.start != null ? fmt(c.start) : ''}">–<input data-t="end" aria-label="Кінець відрізка" placeholder="кін." value="${c.end != null ? fmt(c.end) : ''}"></div>
     <div class="row"><button data-act="setS">Початок тут</button><button data-act="setE">Кінець тут</button></div>
-    ${c.q && c.end == null ? `<div class="wait">${c.notime ? 'Часу для цієї пісні не знайшлося. Увімкни «Уся» і натисни «Кінець тут» перед самою відповіддю, а початок стане сам. Або попроси Codex: «постав відрізки».' : pend[c.id] ? 'Збережи зміни, і відрізок поставиться сам.' : 'Відрізок ставиться сам, зачекай близько хвилини…'}</div>` : ''}
+    ${c.q && c.end == null ? `<div class="wait">${c.notime ? 'Часу для цієї пісні не знайшлося. Увімкни «Уся» і натисни «Кінець тут» перед самою відповіддю, а початок стане сам. Або попроси Codex: «постав відрізки».' : pend[c.id] ? 'Збережи зміни, і я пошукаю час для відрізка.' : 'Шукаю час для відрізка, це близько хвилини…'}</div>` : ''}
     <details><summary>Назва, рік, відео</summary><div class="meta">
       <input data-f="title" aria-label="Назва" placeholder="Назва" value="${esc(c.title)}"><input data-f="artist" aria-label="Виконавець" placeholder="Виконавець" value="${esc(c.artist)}">
       <input data-f="year" aria-label="Рік" inputmode="numeric" placeholder="Рік" value="${esc(c.year)}"><button data-act="lang">${c.ua ? 'Це іноземна' : 'Це українська'}</button>
@@ -211,7 +214,7 @@ $('rows').addEventListener('click', e => {
     const w = b.dataset.why, parts = (c.note || '').split('; ').filter(Boolean), on = parts.includes(w);
     const note = (on ? parts.filter(x => x !== w) : [w, ...parts]).join('; '); put(c, { note, ...(note ? { ok: null } : {}) }); return redraw(c);
   }
-  if (act === 'clip') { if (c.end == null) return toast(c.notime ? 'Відрізка ще немає: постав кінець.' : 'Відрізок ще ставиться, зачекай трохи.'); play(c, c.start || 0, c.end); }
+  if (act === 'clip') { if (c.end == null) return toast(noClip(c)); play(c, c.start || 0, c.end); }
   else if (act === 'tail') { if (c.end != null) play(c, Math.max(0, c.end - 5), c.end); }
   else if (act === 'full') play(c, 0);
   else if (act === 'setS' || act === 'setE') { if (cur?.id !== c.id || !ready) return toast('Спершу увімкни цю пісню.'); const t = Math.round(player.getCurrentTime()); put(c, act === 'setS' ? { start: t } : { end: t, notime: null, line: null, ...(c.start == null || c.start >= t ? { start: Math.max(0, t - 22) } : {}) }); redraw(c); }
@@ -375,12 +378,12 @@ function take(text) {
 }
 $('gptGo').onclick = () => {
   let r; try { r = take($('gptIn').value); } catch { return $('gptMsg').textContent = 'Не бачу тут карток. Скопіюй відповідь ChatGPT повністю, разом із блоком коду.'; }
-  $('gptMsg').textContent = `Оновлено карток: ${r.ok}.` + (r.bad.length ? ` Не вийшло: ${r.bad.join(', ')}.` : '') + ''; if (r.ok) { $('dGpt').close(); toast('Питання вставлено. Зберігаю, а відрізки поставляться самі приблизно за хвилину.'); save(); $('gptIn').value = ''; tab = 'review'; $('fq').value = ''; render(); }
+  $('gptMsg').textContent = `Оновлено карток: ${r.ok}.` + (r.bad.length ? ` Не вийшло: ${r.bad.join(', ')}.` : '') + ''; if (r.ok) { $('dGpt').close(); toast('Питання вставлено, зберігаю.'); save(); $('gptIn').value = ''; tab = 'review'; $('fq').value = ''; render(); }
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 /* ---------- start ---------- */
-function toast(s) { const t = $('toast'), top = document.querySelector('dialog[open]') || document.body; top.append(t); t.textContent = s; t.hidden = false; clearTimeout(t.h); t.h = setTimeout(() => t.hidden = true, 4500); }
+function toast(s, ms = 4500) { const t = $('toast'), top = document.querySelector('dialog[open]') || document.body; top.append(t); t.textContent = s; t.hidden = false; clearTimeout(t.h); t.h = setTimeout(() => t.hidden = true, ms); }
 async function open_() {
   try { const { list } = await pull(); cards = apply(list); }
   catch (e) { $('app').hidden = true; $('login').hidden = false; $('lerr').textContent = [401, 403, 404].includes(e.code) ? 'Ключ не підходить або його термін минув.' : 'Немає зв\'язку з GitHub. Спробуй ще раз.'; return; }
